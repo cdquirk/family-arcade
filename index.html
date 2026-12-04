@@ -185,10 +185,20 @@ function box(x,y,w,h,c){g.fillStyle=c;g.fillRect(x,y,w,h)}
 
 function drawItem(k,x,y,rot,s){
   g.save();g.translate(x,y);g.rotate(rot||0);g.scale(s||1,s||1);
-  if(k==='kangaroo'){rr(-20,-8,40,16,6);g.fillStyle='#7a2e1f';g.fill();box(-14,-3,22,2,'#a04c34');box(-8,2,20,2,'#a04c34')}
-  else if(k==='duck'){rr(-18,-9,36,18,8);g.fillStyle='#c98b4a';g.fill();g.lineWidth=2;g.strokeStyle='#e8b778';g.stroke()}
-  else if(k==='lamb'){el(0,0,16,11,'#d6a275');el(-5,-2,4,3,'#b9825a');el(6,3,3,2,'#b9825a')}
-  else if(k==='venison'){rr(-21,-7,42,14,5);g.fillStyle='#5a2318';g.fill();[[-12,-2],[-2,2],[9,-1],[15,3]].forEach(p=>el(p[0],p[1],2,1.6,'#8a4532'))}
+  if(k==='kangaroo'){g.strokeStyle='#8a5228';g.lineWidth=5;g.lineCap='round';g.beginPath();g.moveTo(-6,8);g.quadraticCurveTo(-16,12,-24,16);g.stroke();
+    el(-2,2,9,12,'#a0612f',-.45);el(1,4,4.5,8,'#dcab73',-.45);box(-4,12,16,4,'#8a5228');
+    el(9,-12,6.5,5.2,'#a0612f');el(14.5,-10.5,3.4,2.6,'#a0612f');tri(5,-15,6,-25,9,-16,'#8a5228');tri(8,-16,11,-25,12,-15,'#8a5228');
+    el(17.5,-11,1.3,1.1,'#1a1a1a');el(10,-13,1.2,1.2,'#1a1a1a');g.lineWidth=2.4;g.beginPath();g.moveTo(5,-2);g.lineTo(9,2);g.stroke()}
+  else if(k==='duck'){tri(-15,1,-24,-5,-14,-4,'#6b5c48');el(-2,4,15,9,'#8f7f66');el(-3,2,8,5,'#5e5141');el(-6,3,3,2,'#3d63b8');
+    el(8,-1,4.5,2,'#fff');el(10,-7,7,6,'#1f6b3a');el(18,-6,5.5,2.5,'#f2b030');el(11,-9,1.3,1.3,'#111')}
+  else if(k==='lamb'){g.fillStyle='#4a3a32';[-9,-3,4,9].forEach(x=>{g.fillRect(x-1.5,6,3,10)});
+    [[-10,-2],[-4,-6],[3,-6],[8,-2],[-6,3],[1,3],[7,3],[-12,3]].forEach(p=>el(p[0],p[1],6,5.5,'#f7f3ea'));
+    el(14,-3,5,6,'#3b3030');el(10,-6,3.2,1.6,'#3b3030',-.4);el(15.5,-4,1.1,1.1,'#fff')}
+  else if(k==='venison'){g.fillStyle='#7a4520';[-10,-5,6,11].forEach(x=>{g.fillRect(x-1.2,6,2.6,13)});
+    el(-1,2,13,7,'#9a5b2c');el(-1,5,9,3,'#c99467');el(-14,-1,3,2.2,'#fff');
+    g.beginPath();g.moveTo(7,-2);g.lineTo(12,-12);g.lineTo(15,-9);g.lineTo(11,1);g.closePath();g.fillStyle='#9a5b2c';g.fill();
+    el(14,-12,5,3.8,'#9a5b2c');el(18,-11,2.6,2,'#6b3a1a');tri(10,-14,8,-19,13,-15,'#7a4520');el(14.5,-13,1.1,1.1,'#111');
+    g.strokeStyle='#e2cfa6';g.lineWidth=1.8;g.lineCap='round';g.beginPath();g.moveTo(13,-15);g.lineTo(11,-24);g.moveTo(12,-19);g.lineTo(7,-22);g.moveTo(11.5,-22);g.lineTo(15,-26);g.moveTo(15,-15);g.lineTo(18,-23);g.moveTo(17,-19);g.lineTo(21,-21);g.stroke()}
   else if(k==='carp'){const gr=g.createLinearGradient(0,-10,0,10);gr.addColorStop(0,'#dfe4ea');gr.addColorStop(1,'#d6ae55');el(0,0,20,10,gr);tri(17,0,30,-10,30,10,'#c9a04a');el(-11,-2,2.4,2.4,'#1a1a1a')}
   else if(k==='bsfl'){g.shadowColor='#ffd75e';g.shadowBlur=16;for(let i=-2;i<=2;i++)el(i*6,0,5,6-Math.abs(i)*.6,i%2?'#d39a2e':'#f0c24f');g.shadowBlur=0;el(-14,-1,1.5,1.5,'#3a2a10')}
   else if(k==='bone'){g.shadowColor='#fff3a0';g.shadowBlur=18;g.fillStyle='#fbf7ee';g.fillRect(-14,-4,28,8);[[-14,-4],[-14,4],[14,-4],[14,4]].forEach(p=>el(p[0],p[1],5.5,5.5,'#fbf7ee'));g.shadowBlur=0}
@@ -343,7 +353,7 @@ function draw(){
   L.fn(t);
   box(0,GY,LW,LH-GY,L.gr);box(0,GY,LW,4,'rgba(255,255,255,.25)');
   if(L.snow)snow.forEach(f=>{f.y+=f.v*.016;f.x+=Math.sin(t+f.r)*.3;if(f.y>LH){f.y=-5;f.x=Math.random()*LW}g.globalAlpha=.8;el(f.x,f.y,f.r,f.r,'#fff')});g.globalAlpha=1;
-  st.items.forEach(it=>{drawItem(it.k,it.x,it.y,it.rot,1.3);const d=T[it.k];g.font='800 14px Nunito, sans-serif';g.textAlign='center';g.lineWidth=4;g.strokeStyle='rgba(10,20,17,.85)';g.strokeText(d.lb,it.x,it.y+34);g.fillStyle=d.bad?'#ffb3bd':'#fff';g.fillText(d.lb,it.x,it.y+34)});
+  st.items.forEach(it=>{drawItem(it.k,it.x,it.y,['kangaroo','duck','lamb','venison','carp'].includes(it.k)?Math.sin(it.rot)*.35:it.rot,1.3);const d=T[it.k];g.font='800 14px Nunito, sans-serif';g.textAlign='center';g.lineWidth=4;g.strokeStyle='rgba(10,20,17,.85)';g.strokeText(d.lb,it.x,it.y+34);g.fillStyle=d.bad?'#ffb3bd':'#fff';g.fillText(d.lb,it.x,it.y+34)});
   const pl=st.player||PLAYERS[0],dg=st.dog||pl.dog;
   if(st.magnet>0){g.globalAlpha=.25+.15*Math.sin(t*10);el(st.x,GY-50,90,60,'#fff3a0');g.globalAlpha=1}
   drawDog(st.x,GY,dg,st.face,pl.c,st.run?pl.n:'',t);
