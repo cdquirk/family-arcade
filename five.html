@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daily Five · Family Arcade</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: quick morning word habit with the family; the back room is sassy.
+   IDEA: a little lit-up letter board in the den.
+   PICTURE: the 6x5 guess grid with its keyboard.
+   COLOUR+TYPE: deep pine, pine-green hits, star-gold near misses, ribbon red for the back room; Fredoka + Nunito.
+   LAYOUT: grid and keyboard first, family board below. */
+:root{color-scheme:dark;--bg:#0d2620;--panel:#14382f;--ink:#f6f2ea;--mute:#b8cbc3;--red:#d7263d;--gold:#f2b632;--line:#245247;--hit:#3fae5a;--near:#d4a62a;--miss:#33443f}
+body.pam{--bg:#2a0f14;--panel:#3b161d;--line:#5a2630}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;transition:background .3s}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+.band{padding:clamp(16px,3vw,32px) max(4vw,12px)}.wrap{max-width:760px;margin:0 auto}
+button{font:600 16px Fredoka,sans-serif;cursor:pointer;border-radius:999px;border:2px solid transparent;min-height:44px;padding:8px 18px}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:8px 16px}
+.top h1{font-size:clamp(30px,5vw,44px)}.top h1 span{color:var(--gold)}.top p{margin:4px 0 0;color:var(--mute)}
+.nav{display:flex;flex-wrap:wrap;gap:8px}.nav a{color:var(--ink);font:600 15px Fredoka,sans-serif;text-decoration:none;border:2px solid var(--line);border-radius:999px;padding:8px 14px}
+</style>
+<header class="band" style="padding-bottom:0"><div class="wrap top">
+  <div><h1 id="title">Daily Five <span>·</span> <span id="dateLbl" style="color:var(--ink)"></span></h1><p id="sub">One five-letter word a day, six guesses, the whole family.</p></div>
+  <nav class="nav"><a href="./">Treat Toss</a><a href="words.html">Daily Rack</a></nav>
+</div></header>
+
+<style>
+.board{background:var(--panel);border-radius:20px;padding:clamp(14px,3vw,26px);box-shadow:0 0 0 2px var(--line)}
+.who{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin-bottom:14px}
+.chip{background:transparent;color:var(--ink);border-color:var(--line);padding:5px 12px;font-size:15px;min-height:40px}
+.chip[aria-pressed=true]{background:var(--ink);color:#0d2620;border-color:var(--gold)}
+.grid{display:grid;grid-template-rows:repeat(6,1fr);gap:6px;width:min(100%,330px);margin:0 auto}
+.row{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.cell{aspect-ratio:1;border:2px solid var(--line);border-radius:8px;display:grid;place-items:center;font:700 clamp(24px,7vw,32px)/1 Fredoka,sans-serif;text-transform:uppercase}
+.cell.f{border-color:var(--mute)}.cell.h{background:var(--hit);border-color:var(--hit)}.cell.n{background:var(--near);border-color:var(--near);color:#231a05}.cell.m{background:var(--miss);border-color:var(--miss);color:#c9d6d1}
+.msg{text-align:center;min-height:28px;margin:12px 0 4px;font-weight:800}.msg.good{color:var(--gold)}.msg.bad{color:#ff9aa6}
+.kb{display:grid;gap:6px;margin-top:8px;max-width:520px;margin-inline:auto}.kr{display:flex;gap:5px;justify-content:center}
+.k{flex:1 1 0;min-height:52px;padding:0;border-radius:8px;background:#5d6f69;color:#fff;font:700 16px Fredoka,sans-serif;text-transform:uppercase}
+.k.w{flex:1.6 1 0;font-size:13px}.k.h{background:var(--hit)}.k.n{background:var(--near);color:#231a05}.k.m{background:#26332f;color:#8a9a95}
+</style>
+<section class="band" style="padding-top:16px"><div class="wrap board">
+  <div class="who" id="who"></div>
+  <div class="grid" id="grid" aria-live="polite"></div>
+  <div class="msg" id="msg"></div>
+  <div class="kb" id="kb"></div>
+</div></section>
+
+<style>
+.cards{max-width:760px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px}
+.card{background:var(--panel);border-radius:16px;padding:18px 20px}.card h3{font-size:22px;margin-bottom:8px}
+table{width:100%;border-collapse:collapse}td,th{padding:7px 4px;border-bottom:1px solid var(--line);text-align:left}th{font:600 13px Nunito,sans-serif;color:var(--mute)}
+td.n{text-align:right;font:600 16px Fredoka,sans-serif;color:var(--gold);white-space:nowrap}
+.note{font-size:13px;color:var(--mute);margin:10px 0 0}
+.door{background:var(--red);color:#fff}.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.dlg{position:fixed;inset:0;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:16px}.dlg.hide{display:none}
+.dlg>div{background:#3b161d;border-radius:18px;padding:24px;max-width:380px;width:100%;box-shadow:0 0 0 2px var(--red)}
+.dlg input{width:100%;font:16px Nunito,sans-serif;padding:12px;border-radius:10px;border:2px solid #5a2630;background:#2a0f14;color:#fff;margin:12px 0}
+</style>
+<section class="band" style="padding-top:0"><div class="cards">
+  <div class="card"><h3 id="boardTitle">Today's family board</h3>
+    <table><thead><tr><th>Player</th><th style="text-align:right">Guesses</th></tr></thead><tbody id="tb"></tbody></table>
+    <p class="note" id="boardNote">Fewer guesses wins. X means the word won.</p></div>
+  <div class="card" id="doorCard"><h3>The back room</h3>
+    <p class="note" style="margin-top:0">For the grown-ups who like a little salt in their words. Passcode required.</p>
+    <button class="door" id="doorBtn" type="button" style="margin-top:10px">Don't Tell Pam</button></div>
+</div></section>
+<div class="dlg hide" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT"><div>
+  <h3 id="dlgT">Grown-ups only</h3><p class="note" style="color:#f0c9cf">Swear words ahead. Enter the passcode Cindy gave you.</p>
+  <input id="pass" type="password" autocomplete="off" aria-label="Passcode"><p class="note" id="passMsg" style="color:#ff9aa6;min-height:20px;margin:0 0 8px"></p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="door" id="passGo" type="button">Let me in</button><button class="ghost" id="passNo" type="button">Never mind</button></div>
+</div></div>
+
+<script>
+{
+const PLAYERS=['Cindy','Steve','Pam','Paul','Shannon','Katie','Patrick','Parker','Theo','Evelyn'];
+const POOLS={"fam": ["treat", "leash", "puppy", "fetch", "chews", "howls", "barks", "bowls", "walks", "sniff", "snout", "tails", "furry", "kitty", "horse", "mouse", "gecko", "frogs", "ducks", "lambs", "trout", "roast", "gravy", "bread", "toast", "pecan", "candy", "cocoa", "merry", "jolly", "sleds", "snowy", "frost", "holly", "cheer", "carol", "angel", "bells", "gifts", "beach", "waves", "shell", "coast", "ocean", "tides", "sandy", "sunny", "boats", "kayak", "crabs", "gulls", "bikes", "porch", "swing", "grill", "salty", "party", "games", "cards", "dance", "piano", "music", "voice", "songs", "sings", "choir", "opera", "organ", "plant", "bloom", "roses", "tulip", "daisy", "lilac", "ferns", "seeds", "mulch", "rakes", "mower", "truck", "motor", "races", "track", "speed", "wheel", "tires", "crash", "fence", "brick", "block", "build", "tower", "robot", "gamer", "level", "score", "chess", "words", "tiles", "smart", "laugh", "smile", "honey", "sweet", "peach", "apple", "lemon", "mango", "pizza", "pasta", "salad", "tacos", "fries", "steak", "bacon", "syrup", "cream", "sugar", "flour", "spice", "cider", "juice", "faith", "grace", "peace", "glory", "light", "stars", "comet", "world", "globe", "plane", "train", "trips", "polar", "chill", "pines", "lodge", "cabin", "quilt", "socks", "boots", "scarf", "mitts", "fudge", "berry", "otter", "whale", "shark", "sheep", "goose", "quail"], "pam": ["fucks", "shits", "bitch", "prick", "dicks", "balls", "boobs", "butts", "farts", "turds", "asses", "arses", "damns", "screw", "pissy", "boner", "horny", "booze", "sucks", "wanks", "shite", "frick", "jerks", "hella"]};
+const PASS_HASH=33673534;
+const FB_CFG={apiKey:"AIzaSyA8j9hPPCaSJVE-pSOT37vLUY8sSff3L2Q",authDomain:"family-arcade-77ffc.firebaseapp.com",projectId:"family-arcade-77ffc",appId:"1:92873140313:web:b3699b0b961e10ae0c2948"};
+const $=id=>document.getElementById(id),pad=n=>String(n).padStart(2,'0');
+const now=new Date(),TODAY=now.getFullYear()+'-'+pad(now.getMonth()+1)+'-'+pad(now.getDate());
+$('dateLbl').textContent=now.toLocaleDateString(undefined,{month:'short',day:'numeric'});
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+function h32(s){let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0}
+function shuffled(arr,seed){const a=arr.slice();let x=h32(seed);for(let i=a.length-1;i>0;i--){x=Math.imul(x^x>>>13,1597334677)>>>0;const j=x%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+const dayNum=Math.floor((Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())-Date.UTC(2026,0,1))/864e5);
+
+let mode='fam',me=ls.get('fa-me',null),VALID=null,st=null,BOARD={},post=null,sub=null,F=null,DB=null,cur='';
+function answer(){const p=shuffled(POOLS[mode],'five-'+mode);return p[dayNum%p.length]}
+function key(){return 'fa-five-'+mode+'-'+TODAY}
+function load(){st=ls.get(key(),{rows:[],done:false,won:false})}
+function save(){ls.set(key(),st)}
+function grade(g,a){const r=Array(5).fill('m'),left={};for(let i=0;i<5;i++){if(g[i]===a[i])r[i]='h';else left[a[i]]=(left[a[i]]||0)+1}
+  for(let i=0;i<5;i++)if(r[i]!=='h'&&left[g[i]]){r[i]='n';left[g[i]]--}return r}
+function render(){
+  const a=answer(),grid=$('grid');grid.textContent='';
+  for(let r=0;r<6;r++){const row=document.createElement('div');row.className='row';
+    const w=st.rows[r]||(r===st.rows.length&&!st.done?cur:''),gr=st.rows[r]?grade(st.rows[r],a):null;
+    for(let c=0;c<5;c++){const cell=document.createElement('div');cell.className='cell'+(gr?' '+gr[c]:(w[c]?' f':''));cell.textContent=w[c]||'';row.appendChild(cell)}grid.appendChild(row)}
+  const best={};st.rows.forEach(w=>grade(w,a).forEach((g,i)=>{const ch=w[i],rank={h:3,n:2,m:1};if(!best[ch]||rank[g]>rank[best[ch]])best[ch]=g}));
+  $('kb').textContent='';['qwertyuiop','asdfghjkl','+zxcvbnm-'].forEach(line=>{const kr=document.createElement('div');kr.className='kr';
+    for(const ch of line){const b=document.createElement('button');b.type='button';b.className='k'+(ch==='+'||ch==='-'?' w':'')+(best[ch]?' '+best[ch]:'');
+      b.textContent=ch==='+'?'Enter':ch==='-'?'Del':ch;b.dataset.k=ch==='+'?'enter':ch==='-'?'back':ch;kr.appendChild(b)}$('kb').appendChild(kr)});
+  if(st.done)msg(st.won?['Genius.','Brilliant.','Sharp.','Nice one.','Solid.','Phew.'][st.rows.length-1]+' Come back tomorrow.':'The word was '+a.toUpperCase()+'. Tomorrow is a new day.',st.won?'good':'bad');
+}
+function msg(t,c){$('msg').textContent=t;$('msg').className='msg '+(c||'')}
+function press(k){
+  if(st.done||!VALID)return;
+  if(k==='back'){cur=cur.slice(0,-1);render();return}
+  if(k==='enter'){
+    if(!me){msg('Pick who you are first, up top.','bad');return}
+    if(cur.length<5){msg('Five letters, please.','bad');return}
+    if(!VALID.has(cur)&&!POOLS[mode].includes(cur)){msg(cur.toUpperCase()+' isn\'t in the word list.','bad');return}
+    st.rows.push(cur);const won=cur===answer();cur='';
+    if(won||st.rows.length===6){st.done=true;st.won=won;send()}
+    save();msg('');render();return}
+  if(/^[a-z]$/.test(k)&&cur.length<5){cur+=k;render()}
+}
+function send(){if(post&&me&&st.done)post(TODAY+'_'+mode+'_'+me,{guesses:st.won?st.rows.length:7,at:Date.now()}).catch(()=>{})}
+function renderBoard(){const tb=$('tb');tb.textContent='';const rows=PLAYERS.filter(p=>BOARD[p]).sort((a,b)=>BOARD[a]-BOARD[b]);
+  if(!rows.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=2;td.className='note';td.textContent='Nobody has solved today\'s word yet.';tr.appendChild(td);tb.appendChild(tr);return}
+  rows.forEach(p=>{const tr=document.createElement('tr');[p,BOARD[p]>6?'X':BOARD[p]+'/6'].forEach((v,i)=>{const td=document.createElement('td');td.textContent=v;if(i)td.className='n';tr.appendChild(td)});tb.appendChild(tr)})}
+function listen(){if(!F)return;if(sub)sub();BOARD={};renderBoard();const col=F.collection(DB,'five'),pre=TODAY+'_'+mode+'_';
+  sub=F.onSnapshot(F.query(col,F.where(F.documentId(),'>=',pre),F.where(F.documentId(),'<=',pre+'')),s=>{BOARD={};s.docs.forEach(x=>{const p=x.id.split('_')[2],v=x.data();if(PLAYERS.includes(p)&&v&&typeof v.guesses==='number')BOARD[p]=v.guesses});renderBoard()},()=>{$('boardNote').textContent="The family board isn't available right now."})}
+function setMode(m){mode=m;document.body.classList.toggle('pam',m==='pam');cur='';load();
+  $('title').firstChild.textContent=m==='pam'?'Don\'t Tell Pam ':'Daily Five ';$('sub').textContent=m==='pam'?'Same game, saltier words. Grown-ups only.':'One five-letter word a day, six guesses, the whole family.';
+  $('boardTitle').textContent=m==='pam'?'Today\'s back-room board':'Today\'s family board';
+  $('doorBtn').textContent=m==='pam'?'Back to the family game':'Don\'t Tell Pam';msg('');render();listen()}
+
+$('who').innerHTML=PLAYERS.map(p=>'<button type="button" class="chip" aria-pressed="'+(p===me)+'" data-p="'+p+'">'+p+'</button>').join('');
+$('who').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;me=c.dataset.p;ls.set('fa-me',me);$('who').querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===c));msg('Playing as '+me+'.','good');send()});
+$('kb').addEventListener('click',e=>{const b=e.target.closest('.k');if(b)press(b.dataset.k)});
+addEventListener('keydown',e=>{if(!$('dlg').classList.contains('hide')||e.metaKey||e.ctrlKey||e.altKey)return;const k=e.key.toLowerCase();
+  if(k==='enter'){e.preventDefault();press('enter')}else if(k==='backspace'){e.preventDefault();press('back')}else if(/^[a-z]$/.test(k))press(k)});
+$('doorBtn').onclick=()=>{if(mode==='pam'){setMode('fam');return}if(ls.get('fa-pam',false)){setMode('pam');return}$('dlg').classList.remove('hide');$('pass').value='';$('passMsg').textContent='';$('pass').focus()};
+$('passNo').onclick=()=>$('dlg').classList.add('hide');
+function tryPass(){if(h32($('pass').value.trim().toLowerCase())===PASS_HASH){ls.set('fa-pam',true);$('dlg').classList.add('hide');setMode('pam')}else $('passMsg').textContent='Nope. Pam would be proud.'}
+$('passGo').onclick=tryPass;$('pass').addEventListener('keydown',e=>{if(e.key==='Enter')tryPass();if(e.key==='Escape')$('dlg').classList.add('hide')});
+
+load();render();renderBoard();
+fetch('five.txt').then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{VALID=new Set(t.split('\n'));if(!me)msg('Pick who you are, then start guessing.')}).catch(()=>msg('The word list didn\'t load. Refresh to try again.','bad'));
+(async()=>{try{const V='10.12.2',A=await import('https://www.gstatic.com/firebasejs/'+V+'/firebase-app.js');F=await import('https://www.gstatic.com/firebasejs/'+V+'/firebase-firestore.js');
+  DB=F.getFirestore(A.initializeApp(FB_CFG));post=(id,d)=>F.setDoc(F.doc(DB,'five',id),d);listen();send()}catch(e){$('boardNote').textContent="The family board couldn't load. Your game still saves on this device."}})();
+}
+</script>
+</body>
+</html>
