@@ -442,7 +442,7 @@ function icons(listId,filter){
     if(v.sub){const sm=document.createElement('small');sm.textContent=v.sub;lab.appendChild(sm)}
     const pt=document.createElement('span');pt.className='pts';pt.textContent=v.bad?'–1 heart':v.good===2?'Power-up':v.pts+' pts';
     li.append(c,lab,pt);ul.appendChild(li);
-    g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);drawItem(k,28,20,0,1);g=ctx});
+    g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);drawItem(k,28,23,0,.85);g=ctx});
 }
 icons('good',v=>v.good);icons('bad',v=>v.bad);
 renderBoard();initShared();
