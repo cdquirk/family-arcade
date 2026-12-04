@@ -396,10 +396,24 @@ let last=0;
 function loop(ts){const dt=Math.min(.05,(ts-last)/1000||0);last=ts;if(st.run&&!st.paused)update(dt);else if(!st.run)st.t+=dt;draw();requestAnimationFrame(loop)}
 
 /* ---------- storage + UI ---------- */
-let DB=null,SH=null,canWrite=true,owner=false;
+let DB=null,SH=null,canWrite=true,owner=false,FBpost=null;
+const FB_CFG={apiKey:"AIzaSyA8j9hPPCaSJVE-pSOT37vLUY8sSff3L2Q",authDomain:"family-arcade-77ffc.firebaseapp.com",projectId:"family-arcade-77ffc",storageBucket:"family-arcade-77ffc.firebasestorage.app",messagingSenderId:"92873140313",appId:"1:92873140313:web:b3699b0b961e10ae0c2948"};
+function takeSnap(list){const m={};list.forEach(([id,v])=>{if(v&&typeof v.best==='number'&&PLAYERS.some(p=>p.n===id))m[id]=v});SH=m;$('boardTitle').textContent='Family scoreboard';note("Live. Everyone's best score, from wherever they play.");renderBoard()}
+async function initFirebase(){
+  note('Connecting to the family scoreboard...');
+  const timer=setTimeout(()=>{if(!SH)note("The family scoreboard can't be reached yet. Showing scores from this device.")},10000);
+  try{
+    const V='10.12.2',A=await import('https://www.gstatic.com/firebasejs/'+V+'/firebase-app.js'),F=await import('https://www.gstatic.com/firebasejs/'+V+'/firebase-firestore.js');
+    const db=F.getFirestore(A.initializeApp(FB_CFG));
+    F.onSnapshot(F.collection(db,'scores'),snap=>{clearTimeout(timer);takeSnap(snap.docs.map(d=>[d.id,d.data()]))},
+      ()=>{clearTimeout(timer);SH=null;note("The family scoreboard isn't available right now. Showing scores from this device.");renderBoard()});
+    FBpost=(p,data)=>F.setDoc(F.doc(db,'scores',p),data);
+  }catch(e){clearTimeout(timer);note("The family scoreboard couldn't load. Showing scores from this device.")}
+}
 function note(t){$('boardNote').textContent=t}
 function bestOf(p){const l=loadBest()[p]||0,sv=SH&&SH[p]?SH[p].best:0;return Math.max(l,sv)}
 async function initShared(){
+  if(/github\.io$/.test(location.hostname)){initFirebase();return}
   try{
     if(!window.claude||!window.claude.use)return;
     const u=await window.claude.use('user');if(u){try{owner=!!(await u.isOwner())}catch(e){}}
@@ -416,9 +430,11 @@ async function initShared(){
   }catch(e){}
 }
 function postShared(p,score){
-  if(!DB||!canWrite||!SH)return;
+  if((!DB&&!FBpost)||!canWrite||!SH)return;
   if(score<=(SH[p]?SH[p].best:0))return;
-  DB.collection('scores').doc(p).set({best:score,mode:MODES[st.mode].n,dog:st.dog,at:Date.now()}).catch(e=>{
+  const data={best:Math.round(score),mode:MODES[st.mode].n,dog:st.dog,at:Date.now()};
+  if(FBpost){FBpost(p,data).catch(()=>{});return}
+  DB.collection('scores').doc(p).set(data).catch(e=>{
     if(e&&e.code==='invalid_argument'){canWrite=false;note('Your score saved on this device. Ask Cindy to invite you as an editor so it posts to the family board.')}});
 }
 function loadBest(){try{return JSON.parse(localStorage.getItem('fa-best')||'{}')}catch(e){return{}}}
