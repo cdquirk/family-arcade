@@ -81,6 +81,8 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 table{width:100%;border-collapse:collapse}td,th{padding:7px 4px;border-bottom:1px solid var(--line);text-align:left}
 th{font:600 13px Nunito,sans-serif;color:var(--mute)}td.n{text-align:right;font:600 16px Fredoka,sans-serif;color:var(--gold);white-space:nowrap}
 .note{font-size:13px;color:var(--mute);margin:10px 0 0}
+.sel{font:600 16px Fredoka,sans-serif;background:#0f2c25;color:var(--ink);border:2px solid var(--line);border-radius:10px;padding:8px 10px;min-height:44px}
+.h2h{display:flex;justify-content:space-around;text-align:center}.h2h b{display:block;font:700 34px/1 Fredoka,sans-serif;color:var(--gold)}.h2h small{color:var(--mute)}
 .words{display:flex;flex-wrap:wrap;gap:6px}.words span{background:#0f2c25;border-radius:8px;padding:3px 10px;font-weight:700;letter-spacing:.04em}
 .words span i{font-style:normal;color:var(--gold);margin-left:6px}
 </style>
@@ -89,6 +91,12 @@ th{font:600 13px Nunito,sans-serif;color:var(--mute)}td.n{text-align:right;font:
     <table><thead><tr><th>Player</th><th>Word</th><th style="text-align:right">Score</th></tr></thead><tbody id="tb"></tbody></table>
     <p class="note" id="boardNote">Words stay hidden until you reveal today's best, so nobody gets a peek.</p>
     <p class="note" id="yday"></p></div>
+  <div class="card"><h3>Head to head this month</h3>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><select id="hA" class="sel" aria-label="First player"></select><span style="color:var(--mute)">vs.</span><select id="hB" class="sel" aria-label="Second player"></select></div>
+    <div id="h2h" style="margin-top:12px"></div>
+    <p class="note">Counts the days you both played. Higher score that day takes the win.</p></div>
+  <div class="card"><h3>Most daily wins this month</h3><table><tbody id="wins"></tbody></table>
+    <p class="note">Top score each day earns a win. Tied days count for everyone tied.</p></div>
   <div class="card"><h3>Your words today</h3><div class="words" id="found"></div>
     <p class="note">Play as many words as you like. Your best one counts.</p></div>
   <div class="card"><h3>Today's best possible</h3><div id="reveal"><p class="note" style="margin-top:0">Think you found the top word? Reveal it to check. Revealing locks your score for today.</p>
@@ -108,7 +116,7 @@ const now=new Date(),TODAY=dstr(now),YDAY=dstr(new Date(now.getFullYear(),now.ge
 $('dateLbl').textContent=now.toLocaleDateString(undefined,{month:'short',day:'numeric'});
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 
-let DICT=null,COMMON=null,DSET=null,RACK=[],pick=[],me=ls.get('fa-me',null),day=ls.get('fa-rack-'+TODAY,{found:{},best:0,bestWord:'',locked:false}),BOARD={},post=null;
+let MONTH={},DICT=null,COMMON=null,DSET=null,RACK=[],pick=[],me=ls.get('fa-me',null),day=ls.get('fa-rack-'+TODAY,{found:{},best:0,bestWord:'',locked:false}),BOARD={},post=null;
 function save(){ls.set('fa-rack-'+TODAY,day)}
 
 function rng(seed){let h=2166136261;for(const c of seed)h=Math.imul(h^c.charCodeAt(0),16777619);return()=>{h+=0x6D2B79F5;let t=h;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
@@ -161,12 +169,28 @@ function showReveal(){
   const deep=bestWords(DICT)[0];if(deep&&deep[1]>top[0][1]){const d=document.createElement('p');d.className='note';d.textContent='Deep cut: '+deep[0].toUpperCase()+' is also legal, for '+deep[1]+'. Paul, did you get it?';box.appendChild(d)}
   renderBoard();
 }
+function renderMonth(){
+  const days={};for(const [id,v] of Object.entries(MONTH)){const [d,p]=id.split('_');if(!PLAYERS.includes(p)||!v||typeof v.score!=='number')continue;(days[d]=days[d]||{})[p]=v.score}
+  const a=$('hA').value,b=$('hB').value;let wa=0,wb=0,t=0;
+  for(const d in days){const x=days[d];if(d===TODAY)continue;if(x[a]!=null&&x[b]!=null){if(x[a]>x[b])wa++;else if(x[b]>x[a])wb++;else t++}}
+  const h=$('h2h');h.textContent='';
+  if(a===b){h.textContent='Pick two different players.';return}
+  const box=document.createElement('div');box.className='h2h';
+  [[a,wa],['Ties',t],[b,wb]].forEach(([n,v])=>{const d=document.createElement('div'),bb=document.createElement('b'),sm=document.createElement('small');bb.textContent=v;sm.textContent=n;d.append(bb,sm);box.appendChild(d)});h.appendChild(box);
+  const w={};for(const d in days){if(d===TODAY)continue;const x=days[d],top=Math.max(...Object.values(x));for(const p in x)if(x[p]===top)w[p]=(w[p]||0)+1}
+  const tb=$('wins');tb.textContent='';const rows=Object.keys(w).sort((p,q)=>w[q]-w[p]);
+  if(!rows.length){const tr=document.createElement('tr'),td=document.createElement('td');td.className='note';td.textContent='No finished days yet this month. Wins count once a day ends.';tr.appendChild(td);tb.appendChild(tr)}
+  rows.forEach(p=>{const tr=document.createElement('tr');[p,String(w[p])].forEach((v,i)=>{const td=document.createElement('td');td.textContent=v;if(i)td.className='n';tr.appendChild(td)});tb.appendChild(tr)});
+}
 function renderBoard(){
   const tb=$('tb');tb.textContent='';const rows=PLAYERS.filter(p=>BOARD[p]).sort((a,b)=>BOARD[b].score-BOARD[a].score);
   if(!rows.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=3;td.className='note';td.textContent='No scores yet today. Be the first.';tr.appendChild(td);tb.appendChild(tr);return}
   rows.forEach(p=>{const tr=document.createElement('tr');[p,day.locked?String(BOARD[p].word||'').toUpperCase():'Hidden',String(BOARD[p].score)].forEach((v,i)=>{const td=document.createElement('td');td.textContent=v;if(i===2)td.className='n';if(i===1&&!day.locked)td.style.color='var(--mute)';tr.appendChild(td)});tb.appendChild(tr)});
 }
 
+const opts=PLAYERS.map(p=>'<option>'+p+'</option>').join('');$('hA').innerHTML=opts;$('hB').innerHTML=opts;
+const hp=ls.get('fa-h2h',['Paul','Theo']);$('hA').value=hp[0];$('hB').value=hp[1];
+['hA','hB'].forEach(id=>$(id).addEventListener('change',()=>{ls.set('fa-h2h',[$('hA').value,$('hB').value]);renderMonth()}));renderMonth();
 $('who').innerHTML=PLAYERS.map(p=>'<button type="button" class="chip" aria-pressed="'+(p===me)+'" data-p="'+p+'">'+p+'</button>').join('');
 $('who').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;me=c.dataset.p;ls.set('fa-me',me);$('who').querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===c));msg('Playing as '+me+'.','good');if(day.best)sendBest()});
 $('rack').addEventListener('click',e=>{const t=e.target.closest('.tile');if(t)add(+t.dataset.i)});
@@ -184,7 +208,7 @@ Promise.all(['words7.txt','common7.txt'].map(f=>fetch(f).then(r=>{if(!r.ok)throw
   try{const V='10.12.2',A=await import('https://www.gstatic.com/firebasejs/'+V+'/firebase-app.js'),F=await import('https://www.gstatic.com/firebasejs/'+V+'/firebase-firestore.js');
     const db=F.getFirestore(A.initializeApp(FB_CFG));const col=F.collection(db,'rack');
     const q=(d)=>F.query(col,F.where(F.documentId(),'>=',d+'_'),F.where(F.documentId(),'<=',d+'_'));
-    F.onSnapshot(q(TODAY),snap=>{clearTimeout(timer);BOARD={};snap.docs.forEach(x=>{const p=x.id.split('_')[1],v=x.data();if(PLAYERS.includes(p)&&v&&typeof v.score==='number')BOARD[p]=v});renderBoard()},()=>{clearTimeout(timer);$('boardNote').textContent="The family board isn't available right now."});
+    F.onSnapshot(F.query(col,F.where(F.documentId(),'>=',TODAY.slice(0,8)),F.where(F.documentId(),'<=',TODAY.slice(0,8)+'\uf8ff')),snap=>{clearTimeout(timer);BOARD={};MONTH={};snap.docs.forEach(x=>{const [d,p]=x.id.split('_'),v=x.data();MONTH[x.id]=v;if(d===TODAY&&PLAYERS.includes(p)&&v&&typeof v.score==='number')BOARD[p]=v});renderBoard();renderMonth()},()=>{clearTimeout(timer);$('boardNote').textContent="The family board isn't available right now."});
     F.getDocs(q(YDAY)).then(s=>{let top=null;s.docs.forEach(x=>{const v=x.data(),p=x.id.split('_')[1];if(PLAYERS.includes(p)&&(!top||v.score>top.s))top={p,s:v.score,w:v.word}});
       if(top)$('yday').textContent="Yesterday's winner: "+top.p+' with '+String(top.w||'').toUpperCase()+' for '+top.s+'.'}).catch(()=>{});
     post=(id,data)=>F.setDoc(F.doc(db,'rack',id),data);if(day.best)sendBest();
