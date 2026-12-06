@@ -65,7 +65,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}button:dis
 .sq.TW{background:#d7263d;color:#fff}.sq.DW{background:#f2a3ad;color:#5a1020}.sq.TL{background:#2f7de1;color:#fff}.sq.DL{background:#a9cdf2;color:#123a66}.sq.ST{background:#f2a3ad;color:#5a1020;font-size:clamp(10px,2.4vw,16px)}
 .t{position:absolute;inset:1px;border-radius:3px;background:linear-gradient(#f8e8c4,var(--tile));box-shadow:inset 0 -2px 0 var(--tileEdge);display:grid;place-items:center;color:#3a2a14;font:700 clamp(10px,2.6vw,20px)/1 Fredoka,sans-serif}
 .t sub{position:absolute;right:2px;bottom:1px;font:700 clamp(5px,1vw,8px) Nunito,sans-serif}
-.t.p{background:linear-gradient(#fff3c4,#f6d873);box-shadow:inset 0 -2px 0 #c9a227,0 0 0 2px var(--gold)}.t.l{box-shadow:inset 0 -2px 0 var(--tileEdge),0 0 0 2px #3fae5a}
+.t.bl{color:#b3261e}.t.p{background:linear-gradient(#fff3c4,#f6d873);box-shadow:inset 0 -2px 0 #c9a227,0 0 0 2px var(--gold)}.t.l{box-shadow:inset 0 -2px 0 var(--tileEdge),0 0 0 2px #3fae5a}
 .rack{display:flex;justify-content:center;gap:clamp(4px,1.2vw,8px);margin-top:14px;min-height:58px}
 .rt{width:clamp(38px,9vw,54px);height:clamp(42px,10vw,58px);border-radius:9px;background:linear-gradient(#f8e8c4,var(--tile));border:0;box-shadow:inset 0 -4px 0 var(--tileEdge),0 3px 8px rgba(0,0,0,.35);color:#3a2a14;font:700 clamp(20px,5vw,30px)/1 Fredoka,sans-serif;position:relative;padding:0;min-height:0}
 .rt sub{position:absolute;right:5px;bottom:5px;font:700 11px Nunito,sans-serif}.rt.sel{transform:translateY(-6px);box-shadow:inset 0 -4px 0 var(--tileEdge),0 0 0 3px var(--gold)}.rt.used{opacity:.2;pointer-events:none}.rt.sw{box-shadow:inset 0 -4px 0 var(--tileEdge),0 0 0 3px var(--red)}
@@ -74,6 +74,9 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}button:dis
 .side{display:grid;gap:14px}
 .pl{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-radius:10px}.pl.on{background:#0f2c25;box-shadow:0 0 0 2px var(--gold)}.pl b{font:700 22px Fredoka,sans-serif;color:var(--gold)}
 </style>
+<div class="hide" id="pick" role="dialog" aria-modal="true" aria-label="Choose a letter for your blank tile" style="position:fixed;inset:0;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:16px;z-index:5"><div style="background:var(--panel);border-radius:18px;padding:20px;max-width:420px;width:100%;box-shadow:0 0 0 2px var(--gold)">
+  <h3 style="font-size:20px;margin-bottom:6px">Blank tile</h3><p class="note" style="margin:0 0 12px">Pick the letter it stands for. Blanks score zero points.</p>
+  <div id="pickL" style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px"></div><button class="ghost" id="pickNo" type="button" style="margin-top:12px">Cancel</button></div></div>
 <section class="band hide" id="gameView" style="padding-top:12px"><div class="wrap">
   <button class="ghost" id="backBtn" type="button" style="margin-bottom:12px">All games</button>
   <div class="gameWrap">
@@ -94,7 +97,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}button:dis
       <div class="card"><h3 style="font-size:20px;margin-bottom:8px">Scores</h3><div id="players"></div><p class="note" id="bagInfo"></p></div>
       <div class="card"><h3 style="font-size:20px;margin-bottom:6px">Last move</h3><p id="last" style="margin:0"></p></div>
       <div class="card"><h3 style="font-size:20px;margin-bottom:6px">Bonus squares</h3>
-        <p class="note" style="margin:0"><b style="color:#ff8a98">TW</b> triple word · <b style="color:#f2a3ad">DW</b> double word · <b style="color:#7fb8ff">TL</b> triple letter · <b style="color:#a9cdf2">DL</b> double letter. The star is the first move. Use all seven tiles for 50 extra points.</p></div>
+        <p class="note" style="margin:0"><b style="color:#ff8a98">TW</b> triple word · <b style="color:#f2a3ad">DW</b> double word · <b style="color:#7fb8ff">TL</b> triple letter · <b style="color:#a9cdf2">DL</b> double letter. The star is the first move. Use all seven tiles for 50 extra points. The two blank tiles can be any letter and score zero; on the board they show in red.</p></div>
     </div>
   </div>
 </div></section>
@@ -106,6 +109,7 @@ const VAL={a:1,b:3,c:3,d:2,e:1,f:4,g:2,h:4,i:1,j:8,k:5,l:1,m:3,n:1,o:1,p:3,q:10,
 const BAG='a9b2c2d4e12f2g3h2i9j1k1l4m2n6o8p2q1r6s4t6u4v2w2x1y2z1';
 const FB_CFG={apiKey:"AIzaSyA8j9hPPCaSJVE-pSOT37vLUY8sSff3L2Q",authDomain:"family-arcade-77ffc.firebaseapp.com",projectId:"family-arcade-77ffc",appId:"1:92873140313:web:b3699b0b961e10ae0c2948"};
 const $=id=>document.getElementById(id);
+const val=ch=>(ch==='?'||ch!==ch.toLowerCase())?0:VAL[ch];
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 
 /* bonus squares */
@@ -114,8 +118,8 @@ const mirror=(list,t)=>list.forEach(([r,c])=>[[r,c],[r,14-c],[14-r,c],[14-r,14-c
 mirror([[0,0],[0,7]],'TW');mirror([[1,1],[2,2],[3,3],[4,4]],'DW');mirror([[1,5],[5,5]],'TL');mirror([[0,3],[2,6],[3,7],[6,6]],'DL');PREM[112]='ST';
 
 let swapSel=new Set(),me=ls.get('fa-me',null),F=null,DB=null,DICT=null,games={},gid=null,G=null,unsubG=null,unsubL=null,pend=[],sel=-1,swap=false,order=[];
-function newBag(){const b=[];for(const m of BAG.matchAll(/([a-z])(\d+)/g))for(let i=0;i<+m[2];i++)b.push(m[1]);for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b.join('')}
-function rackVal(r){let s=0;for(const c of r)s+=VAL[c];return s}
+function newBag(){const b=['?','?'];for(const m of BAG.matchAll(/([a-z])(\d+)/g))for(let i=0;i<+m[2];i++)b.push(m[1]);for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b.join('')}
+function rackVal(r){let s=0;for(const c of r)s+=val(c);return s}
 function msg(t,c){$('msg').textContent=t;$('msg').className='msg '+(c||'')}
 
 /* ---------- lobby ---------- */
@@ -153,11 +157,11 @@ function renderGame(){
   const grid=$('grid');grid.textContent='';const lastSet=new Set((G.lastCells||'').split(',').filter(Boolean).map(Number));
   for(let i=0;i<225;i++){const b=document.createElement('button');b.type='button';b.className='sq '+(PREM[i]||'');b.dataset.i=i;
     const ch=G.board[i]!=='.'?G.board[i]:null,p=pend.find(x=>x.cell===i);
-    if(ch||p){const t=document.createElement('span');const L=ch||G.racks[me][p.ri];t.className='t'+(p?' p':lastSet.has(i)?' l':'');t.textContent=L.toUpperCase();const s=document.createElement('sub');s.textContent=VAL[L];t.appendChild(s);b.appendChild(t);b.setAttribute('aria-label',L.toUpperCase())}
+    if(ch||p){const t=document.createElement('span');const L=ch||(G.racks[me][p.ri]==='?'?p.as.toUpperCase():G.racks[me][p.ri]);t.className='t'+(p?' p':lastSet.has(i)?' l':'')+(L!==L.toLowerCase()?' bl':'');t.textContent=L.toUpperCase();const s=document.createElement('sub');s.textContent=val(L);t.appendChild(s);b.appendChild(t);b.setAttribute('aria-label',L.toUpperCase())}
     else{b.textContent=PREM[i]==='ST'?'★':PREM[i];b.setAttribute('aria-label',(PREM[i]||'empty')+' square')}
     grid.appendChild(b)}
   const rack=$('rack');rack.textContent='';const r=G.racks[me]||'';
-  order.forEach(ri=>{if(ri>=r.length)return;const b=document.createElement('button');b.type='button';b.className='rt'+(pend.some(x=>x.ri===ri)?' used':'')+(sel===ri?(swap?' sw':' sel'):'')+(swap&&swapSel.has(ri)?' sw':'');b.dataset.ri=ri;b.textContent=r[ri].toUpperCase();const s=document.createElement('sub');s.textContent=VAL[r[ri]];b.appendChild(s);rack.appendChild(b)});
+  order.forEach(ri=>{if(ri>=r.length)return;const b=document.createElement('button');b.type='button';b.className='rt'+(pend.some(x=>x.ri===ri)?' used':'')+(sel===ri?(swap?' sw':' sel'):'')+(swap&&swapSel.has(ri)?' sw':'');b.dataset.ri=ri;b.textContent=r[ri]==='?'?'':r[ri].toUpperCase();if(r[ri]==='?')b.setAttribute('aria-label','Blank tile');const s=document.createElement('sub');s.textContent=r[ri]==='?'?'':VAL[r[ri]];b.appendChild(s);rack.appendChild(b)});
   if(!G.players.includes(me)){const p=document.createElement('p');p.className='note';p.textContent="You're watching. Only players see their own tiles.";rack.appendChild(p)}
   const pl=$('players');pl.textContent='';G.players.forEach((p,i)=>{const d=document.createElement('div');d.className='pl'+(G.status==='active'&&i===G.turn?' on':'');const n=document.createElement('span');n.textContent=p+(p===me?' (you)':'')+(G.status==='active'&&i===G.turn?' · up now':'');const s=document.createElement('b');s.textContent=G.scores[p];d.append(n,s);pl.appendChild(d)});
   $('bagInfo').textContent=G.status==='done'?(G.winner?G.winner+' won the game.':'Game over.'):G.bag.length+' tiles left in the bag.';
@@ -169,13 +173,13 @@ $('rack').addEventListener('click',e=>{const b=e.target.closest('.rt');if(!b||!m
   if(swap){swapSel.has(ri)?swapSel.delete(ri):swapSel.add(ri);renderGame();return}sel=sel===ri?-1:ri;renderGame()});
 $('grid').addEventListener('click',e=>{const b=e.target.closest('.sq');if(!b||!myTurn()||swap)return;const i=+b.dataset.i;
   const p=pend.findIndex(x=>x.cell===i);if(p>=0){pend.splice(p,1);renderGame();return}
-  if(G.board[i]!=='.'||sel<0)return;pend.push({cell:i,ri:sel});
+  if(G.board[i]!=='.'||sel<0)return;if(G.racks[me][sel]==='?'){pickFor={cell:i,ri:sel};$('pick').classList.remove('hide');return}pend.push({cell:i,ri:sel});
   sel=-1;renderGame();msg('')});
 $('recallBtn').onclick=()=>{pend=[];sel=-1;swap=false;swapSel.clear();msg('');renderGame()};
 $('shufBtn').onclick=()=>{for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}renderGame()};
 
 function evaluate(){
-  const B=[...G.board],placed=pend.map(p=>({cell:p.cell,ch:G.racks[me][p.ri]}));
+  const B=[...G.board],placed=pend.map(p=>({cell:p.cell,ch:G.racks[me][p.ri]==='?'?p.as.toUpperCase():G.racks[me][p.ri]}));
   if(!placed.length)return{err:'Place some tiles first.'};
   placed.forEach(p=>B[p.cell]=p.ch);
   const rs=new Set(placed.map(p=>Math.floor(p.cell/15))),cs=new Set(placed.map(p=>p.cell%15));
@@ -192,8 +196,8 @@ function evaluate(){
   if(empty){if(!placed.some(p=>p.cell===112))return{err:'The first word has to cover the star in the middle.'}}
   else{const newSet=new Set(placed.map(p=>p.cell));if(!words.some(w=>w.some(c=>!newSet.has(c))))return{err:'Your word has to connect to tiles already on the board.'}}
   const newSet=new Set(placed.map(p=>p.cell));let total=0;const list=[];
-  for(const w of words){const s=w.map(c=>B[c]).join('');if(!DICT.has(s))return{err:s.toUpperCase()+" isn't in the dictionary."};
-    let sum=0,mult=1;w.forEach(c=>{let v=VAL[B[c]];if(newSet.has(c)){const pr=PREM[c];if(pr==='DL')v*=2;if(pr==='TL')v*=3;if(pr==='DW'||pr==='ST')mult*=2;if(pr==='TW')mult*=3}sum+=v});
+  for(const w of words){const s=w.map(c=>B[c]).join('').toLowerCase();if(!DICT.has(s))return{err:s.toUpperCase()+" isn't in the dictionary."};
+    let sum=0,mult=1;w.forEach(c=>{let v=val(B[c]);if(newSet.has(c)){const pr=PREM[c];if(pr==='DL')v*=2;if(pr==='TL')v*=3;if(pr==='DW'||pr==='ST')mult*=2;if(pr==='TW')mult*=3}sum+=v});
     total+=sum*mult;list.push(s.toUpperCase()+' '+sum*mult)}
   if(placed.length===7){total+=50;list.push('all seven tiles +50')}
   return{B,total,list,cells:placed.map(p=>p.cell)};
@@ -232,6 +236,10 @@ $('swapBtn').onclick=async()=>{if(!myTurn())return;
     if(upd.passes>=g.players.length*2)upd=finish(g,upd,null);return upd});
   swap=false;swapSel.clear();if(ok)msg('Tiles swapped.');renderGame()};
 
+let pickFor=null;
+$('pickL').innerHTML='abcdefghijklmnopqrstuvwxyz'.split('').map(c=>'<button type="button" class="rt" style="width:auto;height:44px;font-size:20px" data-c="'+c+'">'+c.toUpperCase()+'</button>').join('');
+$('pickL').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!pickFor)return;pend.push({...pickFor,as:b.dataset.c});pickFor=null;sel=-1;$('pick').classList.add('hide');renderGame()});
+$('pickNo').onclick=()=>{pickFor=null;$('pick').classList.add('hide')};
 /* ---------- start ---------- */
 renderWho();
 fetch('words-all.txt').then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{DICT=new Set(t.split('\n'))}).catch(()=>{});
