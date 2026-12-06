@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kitchen Table · Family Arcade</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: the family word game that never leaves the kitchen table, now across states.
+   IDEA: a well-loved game board on a pine table.
+   PICTURE: the 15x15 board itself, with your rack beneath it.
+   COLOUR+TYPE: deep pine, warm board cream, ribbon red and star gold bonus squares; Fredoka + Nunito.
+   LAYOUT: lobby list, then the board first with players and controls beside or below. */
+:root{color-scheme:dark;--bg:#0d2620;--panel:#14382f;--ink:#f6f2ea;--mute:#b8cbc3;--red:#d7263d;--gold:#f2b632;--line:#245247;--tile:#f3dfb4;--tileEdge:#c79a55;--sq:#e9e2cf}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+.band{padding:clamp(14px,3vw,30px) max(3vw,10px)}.wrap{max-width:1100px;margin:0 auto}
+button{font:600 15px Fredoka,sans-serif;cursor:pointer;border-radius:999px;border:2px solid transparent;min-height:44px;padding:8px 16px}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}button:disabled{opacity:.45;cursor:not-allowed}
+.go{background:var(--red);color:#fff}.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:8px 16px}
+.top h1{font-size:clamp(30px,5vw,44px)}.top p{margin:4px 0 0;color:var(--mute)}
+.nav{display:flex;flex-wrap:wrap;gap:8px}.nav a{color:var(--ink);font:600 15px Fredoka,sans-serif;text-decoration:none;border:2px solid var(--line);border-radius:999px;padding:8px 14px}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{background:transparent;color:var(--ink);border-color:var(--line);padding:5px 12px;min-height:40px}
+.chip[aria-pressed=true]{background:var(--ink);color:#0d2620;border-color:var(--gold)}
+.card{background:var(--panel);border-radius:16px;padding:18px 20px}
+.note{font-size:13px;color:var(--mute);margin:8px 0 0}
+</style>
+<header class="band" style="padding-bottom:0"><div class="wrap top">
+  <div><h1>Kitchen Table</h1><p>The family word board. Start a game with anyone and take your turn whenever you like.</p></div>
+  <nav class="nav"><a href="./">Treat Toss</a><a href="words.html">Daily Rack</a><a href="five.html">Daily Five</a></nav>
+</div></header>
+
+<style>
+.lobby{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px}
+.glist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.glist button{width:100%;text-align:left;border-radius:12px;background:#0f2c25;color:var(--ink);border-color:var(--line);display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 14px}
+.glist .yt{border-color:var(--gold)}.tag{font:700 12px Nunito,sans-serif;border-radius:999px;padding:2px 9px;background:var(--gold);color:#231a05;white-space:nowrap}.tag.w{background:#33443f;color:var(--mute)}
+</style>
+<section class="band" id="lobbyView"><div class="wrap">
+  <div class="card" style="margin-bottom:18px"><h3 style="font-size:20px;margin-bottom:10px">Who are you?</h3><div class="chips" id="who"></div></div>
+  <div class="lobby">
+    <div class="card"><h3 style="font-size:22px;margin-bottom:10px">Your games</h3><ul class="glist" id="games"></ul><p class="note" id="lobbyNote"></p></div>
+    <div class="card"><h3 style="font-size:22px;margin-bottom:6px">Start a new game</h3><p class="note" style="margin:0 0 10px">Pick one to three people to play with.</p>
+      <div class="chips" id="opp"></div><button class="go" id="newBtn" type="button" style="margin-top:14px" disabled>Start game</button><p class="note" id="newMsg"></p></div>
+  </div>
+</div></section>
+
+<style>
+.gameWrap{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;align-items:start}
+@media(max-width:860px){.gameWrap{grid-template-columns:minmax(0,1fr)}}
+.bwrap{background:#5e3a1c;padding:clamp(4px,1vw,10px);border-radius:14px;box-shadow:0 14px 40px rgba(0,0,0,.45)}
+.grid{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:2px;max-width:640px;margin:0 auto}
+.sq{aspect-ratio:1;background:var(--sq);border-radius:3px;border:0;padding:0;min-height:0;display:grid;place-items:center;font:700 clamp(6px,1.4vw,10px)/1 Nunito,sans-serif;color:rgba(0,0,0,.55);position:relative;cursor:pointer}
+.sq.TW{background:#d7263d;color:#fff}.sq.DW{background:#f2a3ad;color:#5a1020}.sq.TL{background:#2f7de1;color:#fff}.sq.DL{background:#a9cdf2;color:#123a66}.sq.ST{background:#f2a3ad;color:#5a1020;font-size:clamp(10px,2.4vw,16px)}
+.t{position:absolute;inset:1px;border-radius:3px;background:linear-gradient(#f8e8c4,var(--tile));box-shadow:inset 0 -2px 0 var(--tileEdge);display:grid;place-items:center;color:#3a2a14;font:700 clamp(10px,2.6vw,20px)/1 Fredoka,sans-serif}
+.t sub{position:absolute;right:2px;bottom:1px;font:700 clamp(5px,1vw,8px) Nunito,sans-serif}
+.t.p{background:linear-gradient(#fff3c4,#f6d873);box-shadow:inset 0 -2px 0 #c9a227,0 0 0 2px var(--gold)}.t.l{box-shadow:inset 0 -2px 0 var(--tileEdge),0 0 0 2px #3fae5a}
+.rack{display:flex;justify-content:center;gap:clamp(4px,1.2vw,8px);margin-top:14px;min-height:58px}
+.rt{width:clamp(38px,9vw,54px);height:clamp(42px,10vw,58px);border-radius:9px;background:linear-gradient(#f8e8c4,var(--tile));border:0;box-shadow:inset 0 -4px 0 var(--tileEdge),0 3px 8px rgba(0,0,0,.35);color:#3a2a14;font:700 clamp(20px,5vw,30px)/1 Fredoka,sans-serif;position:relative;padding:0;min-height:0}
+.rt sub{position:absolute;right:5px;bottom:5px;font:700 11px Nunito,sans-serif}.rt.sel{transform:translateY(-6px);box-shadow:inset 0 -4px 0 var(--tileEdge),0 0 0 3px var(--gold)}.rt.used{opacity:.2;pointer-events:none}.rt.sw{box-shadow:inset 0 -4px 0 var(--tileEdge),0 0 0 3px var(--red)}
+.ctrl{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:14px}
+.msg{text-align:center;min-height:26px;margin-top:10px;font-weight:800}.msg.good{color:var(--gold)}.msg.bad{color:#ff9aa6}
+.side{display:grid;gap:14px}
+.pl{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-radius:10px}.pl.on{background:#0f2c25;box-shadow:0 0 0 2px var(--gold)}.pl b{font:700 22px Fredoka,sans-serif;color:var(--gold)}
+</style>
+<section class="band hide" id="gameView" style="padding-top:12px"><div class="wrap">
+  <button class="ghost" id="backBtn" type="button" style="margin-bottom:12px">All games</button>
+  <div class="gameWrap">
+    <div>
+      <div class="bwrap"><div class="grid" id="grid" aria-label="Game board"></div></div>
+      <div class="rack" id="rack"></div>
+      <div class="ctrl">
+        <button class="go" id="playBtn" type="button">Play</button>
+        <button class="ghost" id="recallBtn" type="button">Recall</button>
+        <button class="ghost" id="shufBtn" type="button">Shuffle</button>
+        <button class="ghost" id="swapBtn" type="button">Swap tiles</button>
+        <button class="ghost" id="passBtn" type="button">Pass</button>
+      </div>
+      <div class="msg" id="msg"></div>
+      <p class="note" style="text-align:center">Tap a tile in your rack, then tap a square. Tap a gold tile on the board to take it back.</p>
+    </div>
+    <div class="side">
+      <div class="card"><h3 style="font-size:20px;margin-bottom:8px">Scores</h3><div id="players"></div><p class="note" id="bagInfo"></p></div>
+      <div class="card"><h3 style="font-size:20px;margin-bottom:6px">Last move</h3><p id="last" style="margin:0"></p></div>
+      <div class="card"><h3 style="font-size:20px;margin-bottom:6px">Bonus squares</h3>
+        <p class="note" style="margin:0"><b style="color:#ff8a98">TW</b> triple word · <b style="color:#f2a3ad">DW</b> double word · <b style="color:#7fb8ff">TL</b> triple letter · <b style="color:#a9cdf2">DL</b> double letter. The star is the first move. Use all seven tiles for 50 extra points.</p></div>
+    </div>
+  </div>
+</div></section>
+
+<script>
+{
+const PLAYERS=['Cindy','Steve','Pam','Paul','Shannon','Katie','Patrick','Parker','Theo','Evelyn'];
+const VAL={a:1,b:3,c:3,d:2,e:1,f:4,g:2,h:4,i:1,j:8,k:5,l:1,m:3,n:1,o:1,p:3,q:10,r:1,s:1,t:1,u:1,v:4,w:4,x:8,y:4,z:10};
+const BAG='a9b2c2d4e12f2g3h2i9j1k1l4m2n6o8p2q1r6s4t6u4v2w2x1y2z1';
+const FB_CFG={apiKey:"AIzaSyA8j9hPPCaSJVE-pSOT37vLUY8sSff3L2Q",authDomain:"family-arcade-77ffc.firebaseapp.com",projectId:"family-arcade-77ffc",appId:"1:92873140313:web:b3699b0b961e10ae0c2948"};
+const $=id=>document.getElementById(id);
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+/* bonus squares */
+const PREM=Array(225).fill('');
+const mirror=(list,t)=>list.forEach(([r,c])=>[[r,c],[r,14-c],[14-r,c],[14-r,14-c]].forEach(([a,b])=>{PREM[a*15+b]=t;PREM[b*15+a]=t}));
+mirror([[0,0],[0,7]],'TW');mirror([[1,1],[2,2],[3,3],[4,4]],'DW');mirror([[1,5],[5,5]],'TL');mirror([[0,3],[2,6],[3,7],[6,6]],'DL');PREM[112]='ST';
+
+let swapSel=new Set(),me=ls.get('fa-me',null),F=null,DB=null,DICT=null,games={},gid=null,G=null,unsubG=null,unsubL=null,pend=[],sel=-1,swap=false,order=[];
+function newBag(){const b=[];for(const m of BAG.matchAll(/([a-z])(\d+)/g))for(let i=0;i<+m[2];i++)b.push(m[1]);for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b.join('')}
+function rackVal(r){let s=0;for(const c of r)s+=VAL[c];return s}
+function msg(t,c){$('msg').textContent=t;$('msg').className='msg '+(c||'')}
+
+/* ---------- lobby ---------- */
+function renderWho(){$('who').innerHTML=PLAYERS.map(p=>'<button type="button" class="chip" aria-pressed="'+(p===me)+'" data-p="'+p+'">'+p+'</button>').join('');renderOpp()}
+let opp=[];
+function renderOpp(){$('opp').innerHTML=PLAYERS.filter(p=>p!==me).map(p=>'<button type="button" class="chip" aria-pressed="'+opp.includes(p)+'" data-p="'+p+'">'+p+'</button>').join('');$('newBtn').disabled=!me||!opp.length||!F}
+$('who').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;me=c.dataset.p;ls.set('fa-me',me);opp=opp.filter(x=>x!==me);renderWho();listenLobby()});
+$('opp').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;const p=c.dataset.p;if(opp.includes(p))opp=opp.filter(x=>x!==p);else if(opp.length<3)opp.push(p);else{$('newMsg').textContent='Four players is the most.';return}$('newMsg').textContent='';renderOpp()});
+function renderLobby(){
+  const ul=$('games');ul.textContent='';
+  const list=Object.entries(games).sort((a,b)=>{const ya=a[1].status==='active'&&a[1].players[a[1].turn]===me,yb=b[1].status==='active'&&b[1].players[b[1].turn]===me;return (yb-ya)||((b[1].status==='active')-(a[1].status==='active'))||(b[1].updated-a[1].updated)});
+  if(!me){$('lobbyNote').textContent='Pick who you are to see your games.';return}
+  $('lobbyNote').textContent=list.length?'':'No games yet. Start one with anybody in the family.';
+  list.forEach(([id,g])=>{const li=document.createElement('li'),b=document.createElement('button');b.type='button';const yours=g.status==='active'&&g.players[g.turn]===me;if(yours)b.className='yt';
+    const l=document.createElement('span');l.textContent=g.players.filter(p=>p!==me).join(', ')+'  ·  '+g.players.map(p=>g.scores[p]).join('–');
+    const t=document.createElement('span');t.className='tag'+(yours?'':' w');t.textContent=g.status==='done'?(g.winner?g.winner+' won':'Finished'):yours?'Your turn':g.players[g.turn]+"'s turn";
+    b.append(l,t);b.onclick=()=>openGame(id);li.appendChild(b);ul.appendChild(li)});
+}
+function listenLobby(){if(!F||!me)return;if(unsubL)unsubL();games={};renderLobby();
+  unsubL=F.onSnapshot(F.query(F.collection(DB,'games'),F.where('players','array-contains',me)),s=>{games={};s.docs.forEach(d=>{const g=d.data();if(g&&Array.isArray(g.players))games[d.id]=g});renderLobby()},()=>{$('lobbyNote').textContent="Games can't be reached right now."})}
+$('newBtn').onclick=async()=>{
+  if(!me||!opp.length)return;$('newBtn').disabled=true;
+  const players=[me,...opp];let bag=newBag();const racks={},scores={};players.forEach(p=>{racks[p]=bag.slice(0,7);bag=bag.slice(7);scores[p]=0});
+  const now=Date.now();
+  try{const ref=await F.addDoc(F.collection(DB,'games'),{players,board:'.'.repeat(225),bag,racks,scores,turn:0,moves:0,passes:0,status:'active',created:now,updated:now,last:'',winner:''});opp=[];renderOpp();openGame(ref.id)}
+  catch(e){$('newMsg').textContent="That game didn't start. Try again in a moment.";$('newBtn').disabled=false}
+};
+
+/* ---------- game ---------- */
+function openGame(id){gid=id;pend=[];sel=-1;swap=false;$('lobbyView').classList.add('hide');$('gameView').classList.remove('hide');scrollTo(0,0);msg('');
+  if(unsubG)unsubG();unsubG=F.onSnapshot(F.doc(DB,'games',id),d=>{const g=d.data();if(!g)return;const changed=!G||G.moves!==g.moves;G=g;if(changed){pend=[];sel=-1;swap=false;order=[...(g.racks[me]||'')].map((_,i)=>i)}renderGame()})}
+$('backBtn').onclick=()=>{if(unsubG)unsubG();unsubG=null;G=null;gid=null;$('gameView').classList.add('hide');$('lobbyView').classList.remove('hide');renderLobby()};
+const myTurn=()=>G&&G.status==='active'&&G.players[G.turn]===me;
+function renderGame(){
+  const grid=$('grid');grid.textContent='';const lastSet=new Set((G.lastCells||'').split(',').filter(Boolean).map(Number));
+  for(let i=0;i<225;i++){const b=document.createElement('button');b.type='button';b.className='sq '+(PREM[i]||'');b.dataset.i=i;
+    const ch=G.board[i]!=='.'?G.board[i]:null,p=pend.find(x=>x.cell===i);
+    if(ch||p){const t=document.createElement('span');const L=ch||G.racks[me][p.ri];t.className='t'+(p?' p':lastSet.has(i)?' l':'');t.textContent=L.toUpperCase();const s=document.createElement('sub');s.textContent=VAL[L];t.appendChild(s);b.appendChild(t);b.setAttribute('aria-label',L.toUpperCase())}
+    else{b.textContent=PREM[i]==='ST'?'★':PREM[i];b.setAttribute('aria-label',(PREM[i]||'empty')+' square')}
+    grid.appendChild(b)}
+  const rack=$('rack');rack.textContent='';const r=G.racks[me]||'';
+  order.forEach(ri=>{if(ri>=r.length)return;const b=document.createElement('button');b.type='button';b.className='rt'+(pend.some(x=>x.ri===ri)?' used':'')+(sel===ri?(swap?' sw':' sel'):'')+(swap&&swapSel.has(ri)?' sw':'');b.dataset.ri=ri;b.textContent=r[ri].toUpperCase();const s=document.createElement('sub');s.textContent=VAL[r[ri]];b.appendChild(s);rack.appendChild(b)});
+  if(!G.players.includes(me)){const p=document.createElement('p');p.className='note';p.textContent="You're watching. Only players see their own tiles.";rack.appendChild(p)}
+  const pl=$('players');pl.textContent='';G.players.forEach((p,i)=>{const d=document.createElement('div');d.className='pl'+(G.status==='active'&&i===G.turn?' on':'');const n=document.createElement('span');n.textContent=p+(p===me?' (you)':'')+(G.status==='active'&&i===G.turn?' · up now':'');const s=document.createElement('b');s.textContent=G.scores[p];d.append(n,s);pl.appendChild(d)});
+  $('bagInfo').textContent=G.status==='done'?(G.winner?G.winner+' won the game.':'Game over.'):G.bag.length+' tiles left in the bag.';
+  $('last').textContent=G.last||'No moves yet. The first word has to cover the star.';
+  const on=myTurn();['playBtn','recallBtn','passBtn','swapBtn'].forEach(id=>$(id).disabled=!on);$('swapBtn').textContent=swap?'Swap selected':'Swap tiles';
+  if(!on&&G.status==='active'&&!$('msg').textContent)msg("Waiting on "+G.players[G.turn]+'.');
+}
+$('rack').addEventListener('click',e=>{const b=e.target.closest('.rt');if(!b||!myTurn())return;const ri=+b.dataset.ri;
+  if(swap){swapSel.has(ri)?swapSel.delete(ri):swapSel.add(ri);renderGame();return}sel=sel===ri?-1:ri;renderGame()});
+$('grid').addEventListener('click',e=>{const b=e.target.closest('.sq');if(!b||!myTurn()||swap)return;const i=+b.dataset.i;
+  const p=pend.findIndex(x=>x.cell===i);if(p>=0){pend.splice(p,1);renderGame();return}
+  if(G.board[i]!=='.'||sel<0)return;pend.push({cell:i,ri:sel});
+  sel=-1;renderGame();msg('')});
+$('recallBtn').onclick=()=>{pend=[];sel=-1;swap=false;swapSel.clear();msg('');renderGame()};
+$('shufBtn').onclick=()=>{for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}renderGame()};
+
+function evaluate(){
+  const B=[...G.board],placed=pend.map(p=>({cell:p.cell,ch:G.racks[me][p.ri]}));
+  if(!placed.length)return{err:'Place some tiles first.'};
+  placed.forEach(p=>B[p.cell]=p.ch);
+  const rs=new Set(placed.map(p=>Math.floor(p.cell/15))),cs=new Set(placed.map(p=>p.cell%15));
+  if(rs.size>1&&cs.size>1)return{err:'Tiles have to be in one straight line.'};
+  const empty=G.board.indexOf('.')>=0&&!/[a-z]/.test(G.board);
+  const at=(r,c)=>r>=0&&r<15&&c>=0&&c<15?B[r*15+c]:'.';
+  const word=(cell,dr,dc)=>{let r=Math.floor(cell/15),c=cell%15;while(at(r-dr,c-dc)!=='.'){r-=dr;c-=dc}const cells=[];while(at(r,c)!=='.'){cells.push(r*15+c);r+=dr;c+=dc}return cells};
+  let dir;if(placed.length>1)dir=rs.size===1?[0,1]:[1,0];else{dir=word(placed[0].cell,0,1).length>1?[0,1]:[1,0]}
+  const main=word(placed[0].cell,dir[0],dir[1]);
+  if(!placed.every(p=>main.includes(p.cell)))return{err:'Leave no gaps between your tiles.'};
+  const words=[];if(main.length>1)words.push(main);
+  placed.forEach(p=>{const x=word(p.cell,dir[1],dir[0]);if(x.length>1)words.push(x)});
+  if(!words.length)return{err:'Words need at least two letters.'};
+  if(empty){if(!placed.some(p=>p.cell===112))return{err:'The first word has to cover the star in the middle.'}}
+  else{const newSet=new Set(placed.map(p=>p.cell));if(!words.some(w=>w.some(c=>!newSet.has(c))))return{err:'Your word has to connect to tiles already on the board.'}}
+  const newSet=new Set(placed.map(p=>p.cell));let total=0;const list=[];
+  for(const w of words){const s=w.map(c=>B[c]).join('');if(!DICT.has(s))return{err:s.toUpperCase()+" isn't in the dictionary."};
+    let sum=0,mult=1;w.forEach(c=>{let v=VAL[B[c]];if(newSet.has(c)){const pr=PREM[c];if(pr==='DL')v*=2;if(pr==='TL')v*=3;if(pr==='DW'||pr==='ST')mult*=2;if(pr==='TW')mult*=3}sum+=v});
+    total+=sum*mult;list.push(s.toUpperCase()+' '+sum*mult)}
+  if(placed.length===7){total+=50;list.push('all seven tiles +50')}
+  return{B,total,list,cells:placed.map(p=>p.cell)};
+}
+async function commit(make){
+  const ref=F.doc(DB,'games',gid),expect=G.moves;
+  try{await F.runTransaction(DB,async tx=>{const s=await tx.get(ref),g=s.data();if(!g||g.moves!==expect||g.players[g.turn]!==me||g.status!=='active')throw new Error('stale');tx.update(ref,make(g))});return true}
+  catch(e){msg(e&&e.message==='stale'?'The board changed. Take another look.':"That didn't save. Check your connection and try again.",'bad');return false}
+}
+function finish(g,upd,emptied){
+  const sc={...upd.scores},racks=upd.racks;let bonus=0;
+  g.players.forEach(p=>{const v=rackVal(racks[p]||'');if(p!==emptied){sc[p]-=v;bonus+=v}});if(emptied)sc[emptied]+=bonus;
+  const top=Math.max(...g.players.map(p=>sc[p])),win=g.players.filter(p=>sc[p]===top);
+  return{...upd,scores:sc,status:'done',winner:win.length===1?win[0]:'Tie: '+win.join(' & ')};
+}
+$('playBtn').onclick=async()=>{
+  if(!myTurn())return;if(!DICT){msg('The dictionary is still loading.','bad');return}
+  const ev=evaluate();if(ev.err){msg(ev.err,'bad');return}
+  const usedRi=new Set(pend.map(p=>p.ri));
+  const ok=await commit(g=>{let rack=[...g.racks[me]].filter((_,i)=>!usedRi.has(i)).join(''),bag=g.bag;const need=7-rack.length;rack+=bag.slice(0,need);bag=bag.slice(need);
+    const racks={...g.racks,[me]:rack},scores={...g.scores,[me]:g.scores[me]+ev.total};
+    let upd={board:ev.B.join(''),bag,racks,scores,turn:(g.turn+1)%g.players.length,moves:g.moves+1,passes:0,updated:Date.now(),last:me+' played '+ev.list.join(', ')+' for '+ev.total+'.',lastCells:ev.cells.join(',')};
+    if(!bag.length&&!rack.length)upd=finish(g,upd,me);return upd});
+  if(ok)msg('Nice. '+ev.total+' points.','good');
+};
+$('passBtn').onclick=async()=>{if(!myTurn())return;
+  const ok=await commit(g=>{let upd={turn:(g.turn+1)%g.players.length,moves:g.moves+1,passes:g.passes+1,updated:Date.now(),last:me+' passed.',lastCells:'',scores:g.scores,racks:g.racks};
+    if(upd.passes>=g.players.length*2)upd=finish(g,upd,null);return upd});if(ok)msg('You passed.')};
+$('swapBtn').onclick=async()=>{if(!myTurn())return;
+  if(!swap){if(G.bag.length<7){msg('You can only swap when the bag has seven or more tiles.','bad');return}pend=[];swap=true;swapSel.clear();msg('Tap the tiles you want to swap, then tap Swap selected.');renderGame();return}
+  if(!swapSel.size){swap=false;msg('');renderGame();return}
+  const chosen=new Set(swapSel);
+  const ok=await commit(g=>{const r=[...g.racks[me]],out=r.filter((_,i)=>chosen.has(i)),keep=r.filter((_,i)=>!chosen.has(i));let bag=g.bag.slice(out.length);const fresh=g.bag.slice(0,out.length);
+    const nb=[...bag,...out];for(let i=nb.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[nb[i],nb[j]]=[nb[j],nb[i]]}
+    let upd={racks:{...g.racks,[me]:keep.join('')+fresh},bag:nb.join(''),turn:(g.turn+1)%g.players.length,moves:g.moves+1,passes:g.passes+1,updated:Date.now(),last:me+' swapped '+out.length+' tile'+(out.length>1?'s':'')+'.',lastCells:'',scores:g.scores};
+    if(upd.passes>=g.players.length*2)upd=finish(g,upd,null);return upd});
+  swap=false;swapSel.clear();if(ok)msg('Tiles swapped.');renderGame()};
+
+/* ---------- start ---------- */
+renderWho();
+fetch('words-all.txt').then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{DICT=new Set(t.split('\n'))}).catch(()=>{});
+(async()=>{try{const V='10.12.2',A=await import('https://www.gstatic.com/firebasejs/'+V+'/firebase-app.js');F=await import('https://www.gstatic.com/firebasejs/'+V+'/firebase-firestore.js');
+  DB=F.getFirestore(A.initializeApp(FB_CFG));renderOpp();listenLobby();if(!me)$('lobbyNote').textContent='Pick who you are to see your games.'}
+  catch(e){$('lobbyNote').textContent="The game server couldn't load. Refresh to try again."}})();
+}
+</script>
+</body>
+</html>
