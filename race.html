@@ -407,7 +407,7 @@ function showResults(){const g=G,p=g.p;
   if(!me){$('resNote').textContent='Pick who\'s driving in the garage to get on the board.';return}
   const mine=Object.assign({best:null,car:'',fences:0,races:0,wins:0},BOARD[me]||ls.get('fa-race-mine',{}));
   const nb=isFinite(p.best)&&(mine.best==null||p.best<mine.best);
-  const rec={best:nb?Math.round(p.best):mine.best,car:nb?car:mine.car,fences:(mine.fences||0)+g.fence,races:(mine.races||0)+1,wins:(mine.wins||0)+(g.place===1?1:0),at:Date.now()};
+  const rec={best:Math.round(nb?p.best:mine.best),car:nb?car:(CARS[mine.car]?mine.car:car),fences:(mine.fences||0)+g.fence,races:(mine.races||0)+1,wins:(mine.wins||0)+(g.place===1?1:0),at:Date.now()};
   ls.set('fa-race-mine',rec);BOARD[me]=rec;renderBoard();
   $('resNote').textContent=nb?'New personal best lap for '+me+'!':'';
   if(post)post(me,rec).catch(()=>{$('boardNote').textContent='The family board isn\'t taking times yet. Yours are saved on this device.'})}
