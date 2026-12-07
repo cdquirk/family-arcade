@@ -160,9 +160,11 @@ const LEVELS=[
  {n:'Brick City',sky:['#ffd84d','#fff4c0'],gr:'#3b7bd8',fn:bricks},
  {n:'Snowy Washington, DC',sky:['#132447','#3d5589'],gr:'#edf2f8',fn:dc,snow:1},
  {n:'Christmas Eve',sky:['#060a20','#1d2754'],gr:'#e6ecf7',fn:eve,snow:1},
- {n:'St. George Island',sky:['#1f2b57','#f2a06a'],gr:'#e9d3a2',fn:beach}];
+ {n:'St. George Island',sky:['#1f2b57','#f2a06a'],gr:'#e9d3a2',fn:beach},
+ {n:'Apalachicola',sky:['#7ec3e8','#fde6b8'],gr:'#8b7766',fn:apalach}];
 
 const MODES=[{n:'Relaxed',sp:.8,pts:.75},{n:'Regular',sp:1,pts:1},{n:'Turbo',sp:1.4,pts:1.5}];
+const SGI=6;
 const $=id=>document.getElementById(id);
 const cv=$('cv'),ctx=cv.getContext('2d');let g=ctx;
 let LW=800,LH=600,scale=1,GY=540;
@@ -332,6 +334,36 @@ function beach(t){
   [['#ff6b2e',14,30],['#ffb02e',10,22],['#ffe27a',6,13]].forEach(([c,w,h],i)=>{const f=Math.sin(t*9+i)*3;g.beginPath();g.moveTo(-w,-2);g.quadraticCurveTo(-w*.4,-h*.6,f,-h-f);g.quadraticCurveTo(w*.4,-h*.6,w,-2);g.closePath();g.fillStyle=c;g.fill()});g.restore();
 }
 
+function apalach(t){
+  el(LW*.82,70,30,30,'#fff1b0');
+  [[LW*.35,60],[LW*.55,95]].forEach(([x,y])=>{el(x,y,30,10,'rgba(255,255,255,.85)');el(x+16,y-5,20,10,'rgba(255,255,255,.85)')});
+  const rx=LW*.6;box(rx,GY-92,LW-rx,78,'#3d7a8a');for(let x=rx;x<LW;x+=34){g.globalAlpha=.45;el(x+((t*14)%34),GY-60+Math.sin(x+t)*2,12,1.6,'#cfe8ee')}g.globalAlpha=1;
+  box(rx,GY-24,LW-rx,10,'#7a5a3c');g.fillStyle='#5e4430';for(let x=rx+6;x<LW;x+=26)g.fillRect(x,GY-24,4,24);
+  const boat=(bx,by,c,bob)=>{const y=by+Math.sin(t*1.6+bob)*1.5;g.beginPath();g.moveTo(bx-44,y);g.lineTo(bx+40,y);g.lineTo(bx+30,y+16);g.lineTo(bx-36,y+16);g.closePath();g.fillStyle='#f4f2ec';g.fill();box(bx-40,y+10,74,4,c);
+    box(bx-8,y-22,26,22,'#f4f2ec');box(bx-4,y-17,8,7,'#9cc7d6');box(bx+7,y-17,8,7,'#9cc7d6');box(bx-1,y-62,2.5,62,'#5a5a5a');
+    g.strokeStyle='#5a5a5a';g.lineWidth=1.5;g.beginPath();g.moveTo(bx,y-58);g.lineTo(bx-46,y-30);g.moveTo(bx,y-58);g.lineTo(bx+46,y-30);g.stroke();
+    g.strokeStyle='rgba(60,60,60,.5)';g.lineWidth=1;g.beginPath();g.moveTo(bx-46,y-30);g.lineTo(bx-40,y-6);g.moveTo(bx+46,y-30);g.lineTo(bx+40,y-6);g.stroke()};
+  boat(LW*.7,GY-58,'#2f8a5a',0);boat(LW*.88,GY-62,'#c8433a',2);
+  const ox=LW*.79,oy=GY-150;g.fillStyle='#5e4430';[ox-34,ox,ox+34].forEach(x=>g.fillRect(x-3,oy+60,6,66));
+  box(ox-46,oy+6,92,56,'#8a6440');for(let i=1;i<5;i++)box(ox-46,oy+6+i*11,92,1.5,'rgba(0,0,0,.15)');tri(ox-54,oy+8,ox,oy-18,ox+54,oy+8,'#a9b1b6');
+  box(ox-30,oy+24,18,14,'#ffd88a');box(ox+12,oy+24,18,14,'#ffd88a');
+  rr(ox-36,oy-40,72,18,4);g.fillStyle='#f4ead0';g.fill();g.font='700 11px Fredoka, sans-serif';g.textAlign='center';g.fillStyle='#24506a';g.fillText('Boss Oyster',ox,oy-27);
+  g.beginPath();g.ellipse(ox,oy-52,9,6,0,0,Math.PI*2);g.fillStyle='#c9c2b2';g.fill();el(ox,oy-52,4.5,3,'#efe6d6');el(ox,oy-52,1.6,1.6,'#fff');
+  const W=LW*.58/4,base=GY-14,cols=[['#a4553b','#2f6b4f','#f4ead0'],['#e8d9b5','#e8455a','#fff'],['#8f4a36','#24506a','#f4ead0'],['#c47a4f','#d9a441','#fff']];
+  cols.forEach(([wall,aw,aw2],i)=>{const x=i*W+4,w=W-6,h=150-(i%2)*14;box(x,base-h,w,h,wall);box(x,base-h,w,8,'rgba(0,0,0,.18)');
+    for(let k=0;k<3;k++)box(x+10+k*(w-20)/3,base-h+22,(w-20)/3-8,26,'#f3e6c4');
+    for(let k=0;k<6;k++){g.beginPath();const sx=x+k*w/6;g.moveTo(sx,base-72);g.lineTo(sx+w/6,base-72);g.lineTo(sx+w/6+3,base-56);g.lineTo(sx+3,base-56);g.closePath();g.fillStyle=k%2?aw2:aw;g.fill()}
+    box(x+8,base-50,w*.42,34,'#cfe3e8');box(x+w*.58,base-48,w*.3,48,'#3a2a1a')});
+  {const x=W+4,w=W-6,cx=x+w/2,cy=base-112;g.beginPath();g.moveTo(cx-10,cy);g.lineTo(cx,cy+30);g.lineTo(cx+10,cy);g.closePath();g.fillStyle='#d9a441';g.fill();
+   el(cx,cy-2,11,8,'#ff9cc2');el(cx-4,cy-9,7,6,'#fff3dc');el(cx+5,cy-10,6,5,'#8a5a3c');el(cx,cy-17,2.6,2.6,'#d7263d');
+   rr(x+8,base-90,w-16,14,3);g.fillStyle='#fff';g.fill();g.font='700 10px Fredoka, sans-serif';g.textAlign='center';g.fillStyle='#d7263d';g.fillText('Soda Shop',cx,base-80)}
+  [[LW*.03,'#f4ead0'],[LW*.3,'#f4ead0']].forEach(([x])=>{box(x,base-70,3,70,'#2a2a2a');el(x+1.5,base-74,7,7,'#ffe9a8')});
+  const px=LW*.585,py=base-58;box(px-1.5,py,3,58,'#6b4a2f');box(px-12,py-2,24,4,'#6b4a2f');
+  rr(px-26,py+14,52,14,3);g.fillStyle='#24506a';g.fill();g.font='700 9px Fredoka, sans-serif';g.textAlign='center';g.fillStyle='#fff';g.fillText('Blue Parrot',px,py+24);
+  const bob=Math.sin(t*3)*1.5;el(px,py-14+bob,7,11,'#2f6fd6');el(px+2,py-26+bob,6.5,6,'#2f6fd6');el(px+4,py-27+bob,2.6,2.6,'#ffd23f');el(px+4.5,py-27+bob,1,1,'#111');
+  tri(px+7,py-27+bob,px+12,py-23+bob,px+6,py-22+bob,'#2a2a2a');tri(px-4,py-6+bob,px-10,py+14,px-2,py-2+bob,'#1f56b0');
+}
+
 /* ---------- game state ---------- */
 const st={run:false,paused:false,score:0,lives:3,combo:0,idx:0,items:[],pops:[],t:0,spawn:1,magnet:0,flash:0,msg:'',msgT:0,x:400,face:1,player:null,dog:null,mode:1};
 const keys={};let target=null;
@@ -466,7 +498,7 @@ function renderBoard(){
     const tr=document.createElement('tr');[p.n,dg(p),sc(p)?String(sc(p)):'–'].forEach((v,i)=>{const td=document.createElement('td');td.textContent=v;if(i===2)td.className='n';if(i===0)td.style.color=p.c;tr.appendChild(td)});tb.appendChild(tr)});
 }
 function hideAll(){['menu','over','paused'].forEach(id=>$(id).classList.add('hide'))}
-function showMenu(){st.run=false;st.idx=LEVELS.length-1;hideAll();$('menu').classList.remove('hide')}
+function showMenu(){st.run=false;st.idx=SGI;hideAll();$('menu').classList.remove('hide')}
 
 const pEl=$('players'),dEl=$('dogs');
 pEl.innerHTML=PLAYERS.map((p,i)=>'<button type="button" class="chip" aria-pressed="false" data-i="'+i+'"><i style="background:'+p.c+'"></i>'+p.n+'</button>').join('');
@@ -500,7 +532,7 @@ function icons(listId,filter){
     g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);drawItem(k,28,23,0,.85);g=ctx});
 }
 icons('good',v=>v.good);icons('bad',v=>v.bad);
-renderBoard();initShared();st.idx=LEVELS.length-1;
+renderBoard();initShared();st.idx=SGI;
 try{const q=new URLSearchParams(location.search).get('scene');if(q!==null&&!isNaN(+q))st.idx=Math.max(0,Math.min(LEVELS.length-1,+q))}catch(e){}
 (async()=>{try{if(!window.claude||!window.claude.use)return;const dk=await window.claude.use('desktop');if(!dk||!dk.install)return;
   const b=$('installBtn'),stt=await dk.install.state();
