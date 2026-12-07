@@ -141,8 +141,8 @@ const PLAYERS=[
  {n:'Patrick',c:'#26408b',tag:'#9fb6f2',dog:'Skipper'},{n:'Parker',c:'#3fae5a',dog:'Skipper'},{n:'Theo',c:'#f2b632',dog:'Roxy'},
  {n:'Evelyn',c:'#ff7aa8',dog:'Lucy'},{n:'Gil',c:'#cfd8dc',dog:'Skipper'}];
 const DOGS={
- Jake:{base:'#f4f2ee',head:'#1b1b1d',ear:'#1b1b1d',snout:'#1b1b1d',patch:'#1b1b1d',tick:true,size:1.1,ears:'drop'},
- Lucy:{base:'#f4efe6',head:'#5b2a1a',ear:'#5b2a1a',snout:'#5b2a1a',patch:'#5b2a1a',tick:true,size:1.05,ears:'drop'},
+ Jake:{tail:.55,tailc:'#1b1b1d',base:'#f4f2ee',head:'#1b1b1d',ear:'#1b1b1d',snout:'#1b1b1d',patch:'#1b1b1d',tick:true,size:1.1,ears:'drop'},
+ Lucy:{tail:.55,tailc:'#5b2a1a',base:'#f4efe6',head:'#5b2a1a',ear:'#5b2a1a',snout:'#5b2a1a',patch:'#5b2a1a',tick:true,size:1.05,ears:'drop'},
  Ziva:{base:'#1c1c1e',head:'#1c1c1e',ear:'#1c1c1e',snout:'#2a2522',legs:'#8a5a2e',size:1.12,ears:'up'},
  Skipper:{base:'#f3efe6',head:'#f3efe6',ear:'#e9e0cf',snout:'#f7f3ec',size:1.15,ears:'drop',curly:'#ddd2bd'},
  Roxy:{base:'#1f1a17',head:'#1f1a17',ear:'#1f1a17',snout:'#b06a2c',chest:'#b06a2c',size:.8,ears:'big'}};
@@ -230,7 +230,7 @@ function drawDog(x,gy,name,face,pc,label,t,tag){
   el(0,2,40,7,'rgba(0,0,0,.25)');
   g.fillStyle=D.base;[-24,-12,14,26].forEach(lx=>{rr(lx-4,-24,8,24,3);g.fill()});
   if(D.legs){g.fillStyle=D.legs;[-24,-12,14,26].forEach(lx=>{rr(lx-4,-12,8,12,3);g.fill()})}
-  g.strokeStyle=D.base;g.lineWidth=6;g.lineCap='round';g.beginPath();g.moveTo(-34,-38);g.quadraticCurveTo(-50,-52+Math.sin(t*12)*6,-46,-64);g.stroke();
+  {const tl=D.tail||1,w=Math.sin(t*12);g.strokeStyle=D.tailc||D.base;g.lineWidth=6;g.lineCap='round';g.beginPath();g.moveTo(-34,-38);g.quadraticCurveTo(-34-16*tl+w*4,-38-10*tl,-36-10*tl+w*7,-38-20*tl);g.stroke()}
   el(0,-38,38,18,D.base);
   if(D.patch)el(-12,-44,15,9,D.patch);
   if(D.tick)[[-20,-34],[-6,-30],[8,-40],[16,-32],[-26,-42],[2,-46],[22,-42]].forEach(p=>el(p[0],p[1],1.8,1.8,D.patch));
@@ -466,7 +466,7 @@ function draw(){
   const pl=st.player||PLAYERS[0],dg=st.dog||pl.dog;
   if(st.magnet>0){g.globalAlpha=.25+.15*Math.sin(t*10);el(st.x,GY-50,90,60,'#fff3a0');g.globalAlpha=1}
   if(CAST&&!st.run){PLAYERS.forEach((p,i)=>{const x=36+i*(LW-72)/(PLAYERS.length-1);if(LOOKS[p.n])drawPerson(x,GY,p.n,1,p.c,t,false);g.font='600 12px Fredoka, sans-serif';g.textAlign='center';g.fillStyle='#fff';g.fillText(p.n,x,GY+20)});return}
-  drawPerson(st.x-st.face*(66*DOGS[dg].size+12),GY,pl.n,st.face,pl.c,t,st.run&&!st.paused&&(target!==null&&Math.abs(target-st.x)>4||keys.ArrowLeft||keys.ArrowRight||keys.a||keys.d));
+  drawPerson(st.x-st.face*(50*DOGS[dg].size+4),GY,pl.n,st.face,pl.c,t,st.run&&!st.paused&&(target!==null&&Math.abs(target-st.x)>4||keys.ArrowLeft||keys.ArrowRight||keys.a||keys.d));
   drawDog(st.x,GY,dg,st.face,pl.c,st.run?pl.n:'',t,pl.tag);
   g.font='700 22px Fredoka, sans-serif';g.textAlign='center';
   st.pops.forEach(p=>{g.globalAlpha=p.a;g.fillStyle='#fff';g.fillText(p.txt,p.x,p.y)});g.globalAlpha=1;
