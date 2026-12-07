@@ -305,6 +305,8 @@ function beach(t){
   const wy=GY-70;box(0,wy,LW,52,'#2a5a86');box(0,wy,LW,4,'#f6b17a');
   for(let i=0;i<5;i++){g.globalAlpha=.5;el(LW*.2+Math.sin(t*2+i)*6,wy+8+i*8,30-i*4,2,'#ffc68a')}
   for(let x=0;x<LW;x+=46){g.globalAlpha=.5;el(x+((t*18)%46),wy+28+Math.sin(x+t)*3,15,2,'#cfe6f5')}g.globalAlpha=1;
+  {const bx=((t*8)%(LW+120))-60,by=GY-72;g.fillStyle='#f4f0e6';g.beginPath();g.moveTo(bx-14,by);g.lineTo(bx+14,by);g.lineTo(bx+10,by+5);g.lineTo(bx-10,by+5);g.closePath();g.fill();
+   box(bx-.8,by-26,1.6,26,'#3a3a3a');tri(bx+1,by-25,bx+1,by-3,bx+13,by-3,'#fbfaf6');tri(bx-1,by-20,bx-1,by-3,bx-10,by-3,'#e8e4da')}
   box(0,GY-18,LW,18,'#e9d3a2');
   const lx=LW*.9;box(lx-84,GY-44,48,28,'#efe6d2');tri(lx-90,GY-44,lx-60,GY-62,lx-30,GY-44,'#5a4a3a');box(lx-72,GY-36,10,10,'#ffd27a');
   g.beginPath();g.moveTo(lx-15,GY-14);g.lineTo(lx-10,GY-150);g.lineTo(lx+10,GY-150);g.lineTo(lx+15,GY-14);g.closePath();g.fillStyle='#f6f2ea';g.fill();
@@ -321,6 +323,7 @@ function beach(t){
   box(hx-74,hy+72,148,6,'#b89b6e');g.fillStyle='#f4f0e6';for(let x=hx-74;x<=hx+74;x+=12)g.fillRect(x,hy+56,2.5,16);box(hx-74,hy+56,148,3,'#f4f0e6');
   const bx0=hx-74,by0=hy+78,bx1=hx-190,by1=GY-16;g.beginPath();g.moveTo(bx0,by0);g.lineTo(bx0+10,by0);g.lineTo(bx1+30,by1);g.lineTo(bx1,by1);g.closePath();g.fillStyle='#b89b6e';g.fill();
   g.strokeStyle='#8a6e46';g.lineWidth=2;g.beginPath();g.moveTo(bx0,by0-14);g.lineTo(bx1,by1-14);g.stroke();for(let k=0;k<=6;k++){const x=bx0+(bx1-bx0)*k/6,y=by0+(by1-by0)*k/6;g.beginPath();g.moveTo(x,y);g.lineTo(x,y-14);g.stroke()}
+  {const gx=bx0+(bx1-bx0)*.5,gy=by0+(by1-by0)*.5-16;el(gx,gy,7,4.5,'#f4f4f2');el(gx+6,gy-4,3.5,3.2,'#f4f4f2');tri(gx+9,gy-4.5,gx+14,gy-3.5,gx+9,gy-2.5,'#f2b030');el(gx+6.8,gy-4.6,.8,.8,'#111');el(gx-3,gy-1,5,2.6,'#9aa3ab');g.strokeStyle='#d98a2b';g.lineWidth=1;g.beginPath();g.moveTo(gx-1,gy+4);g.lineTo(gx-1,gy+2);g.moveTo(gx+2,gy+4);g.lineTo(gx+2,gy+2);g.stroke()}
   g.strokeStyle='#9aa25a';g.lineWidth=2;for(let x=30;x<LW;x+=120){[0,5,10,15].forEach(o=>{g.beginPath();g.moveTo(x+o,GY-14);g.quadraticCurveTo(x+o-4,GY-34,x+o+2,GY-44-o*.6);g.stroke()})}
   const nx=LW*.1;g.fillStyle='#d8c7a0';[[0,0],[30,0],[0,10],[30,10]].forEach(([dx,dy])=>g.fillRect(nx+dx,GY-30+dy,2,24-dy));g.strokeStyle='#ff6fae';g.lineWidth=2;g.beginPath();g.moveTo(nx,GY-24);g.lineTo(nx+31,GY-24);g.moveTo(nx,GY-14);g.lineTo(nx+31,GY-14);g.stroke();
   const cx=LW*.42;g.save();g.translate(cx,GY-6);g.fillStyle='#22315e';g.save();g.rotate(-.25);g.fillRect(-2,-34,20,30);g.restore();g.fillRect(4,-12,24,6);g.fillStyle='#c9ced6';g.fillRect(4,-6,2,8);g.fillRect(26,-6,2,8);g.restore();
