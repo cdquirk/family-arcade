@@ -144,7 +144,7 @@ const DOGS={
  Jake:{tail:.55,base:'#f4f2ee',head:'#1b1b1d',ear:'#1b1b1d',snout:'#1b1b1d',patch:'#1b1b1d',tick:true,size:1.1,ears:'drop'},
  Lucy:{tail:.55,base:'#f4efe6',head:'#5b2a1a',ear:'#5b2a1a',snout:'#5b2a1a',patch:'#5b2a1a',tick:true,size:1.05,ears:'drop'},
  Ziva:{base:'#1c1c1e',head:'#1c1c1e',ear:'#1c1c1e',snout:'#2a2522',legs:'#8a5a2e',size:1.12,ears:'up'},
- Skipper:{base:'#f3efe6',head:'#f3efe6',ear:'#e9e0cf',snout:'#f7f3ec',size:1.15,ears:'drop',curly:'#ddd2bd'},
+ Skipper:{eyePatch:'#a9714a',sidePatch:'#a9714a',base:'#f3efe6',head:'#f3efe6',ear:'#a9714a',snout:'#f7f3ec',size:1.15,ears:'drop',curly:'#ddd2bd'},
  Roxy:{base:'#1f1a17',head:'#1f1a17',ear:'#1f1a17',snout:'#b06a2c',chest:'#b06a2c',size:.8,ears:'big'}};
 const T={
  kangaroo:{nm:'Kangaroo',lb:'Kangaroo',pts:10,good:1,w:18},duck:{nm:'Duck',lb:'Duck',pts:10,good:1,w:18},lamb:{nm:'Lamb',lb:'Lamb',pts:10,good:1,w:14},
@@ -235,11 +235,13 @@ function drawDog(x,gy,name,face,pc,label,t,tag){
   if(D.patch)el(-12,-44,15,9,D.patch);
   if(D.tick)[[-20,-34],[-6,-30],[8,-40],[16,-32],[-26,-42],[2,-46],[22,-42]].forEach(p=>el(p[0],p[1],1.8,1.8,D.patch));
   if(D.curly){[[-28,-40],[-18,-50],[-6,-53],[8,-52],[20,-46],[-30,-30],[-14,-24],[2,-22],[16,-26],[28,-34]].forEach(p=>{el(p[0],p[1],6,6,D.base);g.strokeStyle=D.curly;g.lineWidth=1.4;g.beginPath();g.arc(p[0],p[1],3.2,0,Math.PI*1.6);g.stroke()})}
+  if(D.sidePatch)el(-2,-40,9,7,D.sidePatch);
   if(D.chest)el(24,-36,8,10,D.chest);
   rr(20,-56,14,24,5);g.fillStyle=pc;g.fill();
   el(38,-64,17,16,D.head);
   el(52,-58,11,7.5,D.snout);
   el(61,-60,3.6,3.2,'#141414');
+  if(D.eyePatch)el(42,-67,6,5.5,D.eyePatch);
   el(42,-68,2.7,2.7,'#111');el(42.8,-68.8,.9,.9,'#fff');
   if(D.legs)el(30,-48,10,8,D.legs);
   if(D.curly){[[30,-78],[40,-81],[48,-74]].forEach(p=>el(p[0],p[1],6,5,D.base));[[27,-58],[26,-50],[29,-66]].forEach(p=>el(p[0],p[1],6,6,D.ear))}
