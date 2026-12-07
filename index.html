@@ -145,7 +145,7 @@ const DOGS={
  Lucy:{tail:.55,base:'#f4efe6',head:'#5b2a1a',ear:'#5b2a1a',snout:'#5b2a1a',patch:'#5b2a1a',tick:true,size:1.05,ears:'drop'},
  Ziva:{base:'#1c1c1e',head:'#1c1c1e',ear:'#1c1c1e',snout:'#2a2522',legs:'#8a5a2e',size:1.12,ears:'up'},
  Skipper:{eyePatch:'#a9714a',sidePatch:'#a9714a',base:'#f3efe6',head:'#f3efe6',ear:'#a9714a',snout:'#f7f3ec',size:1.15,ears:'drop',curly:'#ddd2bd'},
- Roxy:{base:'#1f1a17',head:'#1f1a17',ear:'#1f1a17',snout:'#b06a2c',chest:'#b06a2c',size:.8,ears:'big'}};
+ Roxy:{base:'#c8924f',head:'#c8924f',ear:'#c8924f',earIn:'#e9c79e',snout:'#ecd6b4',chest:'#ecd6b4',legs:'#f6eee0',eyeRing:'#efdcc0',size:.8,ears:'big'}};
 const T={
  kangaroo:{nm:'Kangaroo',lb:'Kangaroo',pts:10,good:1,w:18},duck:{nm:'Duck',lb:'Duck',pts:10,good:1,w:18},lamb:{nm:'Lamb',lb:'Lamb',pts:10,good:1,w:14},
  venison:{nm:'Venison',lb:'Venison',pts:15,good:1,w:12},carp:{nm:'Asian Carp',lb:'Carp',pts:20,good:1,w:11},bsfl:{nm:'Black Soldier Fly Larvae',lb:'BSFL',pts:50,good:1,w:4,sub:'Rare and glowing'},
@@ -242,12 +242,13 @@ function drawDog(x,gy,name,face,pc,label,t,tag){
   el(52,-58,11,7.5,D.snout);
   el(61,-60,3.6,3.2,'#141414');
   if(D.eyePatch)el(42,-67,6,5.5,D.eyePatch);
+  if(D.eyeRing)el(42,-68,4.6,4.6,D.eyeRing);
   el(42,-68,2.7,2.7,'#111');el(42.8,-68.8,.9,.9,'#fff');
   if(D.legs)el(30,-48,10,8,D.legs);
   if(D.curly){[[30,-78],[40,-81],[48,-74]].forEach(p=>el(p[0],p[1],6,5,D.base));[[27,-58],[26,-50],[29,-66]].forEach(p=>el(p[0],p[1],6,6,D.ear))}
   if(D.ears==='drop')el(29,-60,6,13,D.ear,.25);
   else if(D.ears==='up')tri(28,-74,35,-92,42,-76,D.ear);
-  else{tri(24,-70,28,-100,42,-76,D.ear);tri(28,-74,30,-92,38,-77,'#b06a2c')}
+  else{tri(24,-70,28,-100,42,-76,D.ear);tri(28,-74,30,-92,38,-77,D.earIn||'#b06a2c')}
   g.restore();
   if(label){g.font='600 16px Fredoka, sans-serif';g.textAlign='center';const tw=g.measureText(label).width+18,ty=gy-118*s;
     rr(x-tw/2,ty-14,tw,24,12);g.fillStyle='rgba(10,22,18,.72)';g.fill();g.fillStyle=tag||pc;g.fillText(label,x,ty+4)}
