@@ -170,7 +170,7 @@ const LOOKS={
  Steve:{hair:'#bdb8ae',style:'wavy'},
  Pam:{hair:'#b4a27c',style:'long',glasses:'#8a7a6a',streak:'#cfcac0'},
  Paul:{hair:'#eeede8',style:'short',glasses:'#4a4a4a',beard:'#f1f0ec'},
- Shannon:{hair:'#e6c37a',style:'shoulder'},
+ Shannon:{hair:'#e6c37a',style:'shoulder',glasses:'#6b4a3a'},
  Katie:{hair:'#dcbc7e',style:'shoulder'},
  Gil:{hair:'#2e2a28',style:'short',glasses:'#1f1f1f',beard:'#5c5652'},
  Patrick:{hair:'#4a3426',style:'short'},
@@ -462,7 +462,7 @@ function draw(){
   st.items.forEach(it=>{drawItem(it.k,it.x,it.y,['kangaroo','duck','lamb','venison','carp'].includes(it.k)?Math.sin(it.rot)*.35:it.rot,1.3);const d=T[it.k];g.font='800 14px Nunito, sans-serif';g.textAlign='center';g.lineWidth=4;g.strokeStyle='rgba(10,20,17,.85)';g.strokeText(d.lb,it.x,it.y+34);g.fillStyle=d.bad?'#ffb3bd':'#fff';g.fillText(d.lb,it.x,it.y+34)});
   const pl=st.player||PLAYERS[0],dg=st.dog||pl.dog;
   if(st.magnet>0){g.globalAlpha=.25+.15*Math.sin(t*10);el(st.x,GY-50,90,60,'#fff3a0');g.globalAlpha=1}
-  if(CAST&&!st.run){PLAYERS.forEach((p,i)=>{const x=40+i*(LW-80)/(PLAYERS.length-1);if(LOOKS[p.n])drawPerson(x,GY,p.n,1,p.c,t,false);g.font='600 12px Fredoka, sans-serif';g.textAlign='center';g.fillStyle='#fff';g.fillText(p.n,x,GY+20)});return}
+  if(CAST&&!st.run){PLAYERS.forEach((p,i)=>{const x=36+i*(LW-72)/(PLAYERS.length-1);if(LOOKS[p.n])drawPerson(x,GY,p.n,1,p.c,t,false);g.font='600 12px Fredoka, sans-serif';g.textAlign='center';g.fillStyle='#fff';g.fillText(p.n,x,GY+20)});return}
   drawPerson(st.x-st.face*(66*DOGS[dg].size+12),GY,pl.n,st.face,pl.c,t,st.run&&!st.paused&&(target!==null&&Math.abs(target-st.x)>4||keys.ArrowLeft||keys.ArrowRight||keys.a||keys.d));
   drawDog(st.x,GY,dg,st.face,pl.c,st.run?pl.n:'',t,pl.tag);
   g.font='700 22px Fredoka, sans-serif';g.textAlign='center';
