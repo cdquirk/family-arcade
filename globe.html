@@ -64,6 +64,15 @@ td.n{text-align:right;font:600 16px Fredoka,sans-serif;color:var(--gold);white-s
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:16px}
 .score{font:700 40px Fredoka,sans-serif;color:var(--gold)}
 .dots{display:flex;gap:5px;flex-wrap:wrap;margin:8px 0}.dots i{width:16px;height:16px;border-radius:50%;background:#26332f;display:inline-block}.dots i.y{background:var(--ok)}.dots i.n{background:var(--red)}
+.pinForm{display:none;margin-top:12px;background:#0d2620;border-radius:12px;padding:12px}
+.pinForm.on{display:block}
+.pinForm input{width:100%;font:16px Nunito,sans-serif;padding:10px 12px;border-radius:10px;border:2px solid var(--line);background:#0a1f1a;color:#fff;margin:4px 0 8px}
+.mapBox.placing svg{cursor:crosshair}
+.upin{cursor:pointer}
+.pop{position:absolute;background:#fff;color:#14232e;border-radius:12px;padding:10px 12px;box-shadow:0 8px 24px rgba(0,0,0,.35);max-width:240px;font-size:14px;display:none;z-index:5}
+.pop.on{display:block}.pop b{font-family:Fredoka,sans-serif;font-size:17px;display:block}
+.pop button{min-height:34px;font-size:13px;padding:3px 10px;margin-top:6px;color:#14232e;border-color:#c9d3d9}
+#upList{margin:8px 0 0;padding:0;list-style:none;font-size:14px}#upList li{margin-bottom:3px}
 </style>
 </head>
 <body>
@@ -78,6 +87,7 @@ td.n{text-align:right;font:600 16px Fredoka,sans-serif;color:var(--gold);white-s
     <div class="mapBox" id="mapBox">
       <div id="map"></div>
       <div class="count" id="count"><b>6</b><span> of 7 continents</span></div>
+      <div class="pop" id="pop"></div>
       <div class="clue" id="clue"><small id="clueN"></small><b id="clueT"></b><div class="fact" id="clueF"></div><div class="timer"><i id="bar"></i></div></div>
     </div>
     <p class="note" id="mapNote">Tap any continent to see where Pam and Paul have been.</p>
@@ -91,7 +101,13 @@ td.n{text-align:right;font:600 16px Fredoka,sans-serif;color:var(--gold);white-s
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button type="button" class="go" id="dailyBtn">Today's trip</button><button type="button" id="practiceBtn">Practice round</button></div>
       <div id="result" hidden style="margin-top:14px"></div>
     </div>
-    <div class="card"><h3 style="font-size:22px;margin-bottom:8px">Where the family has been</h3><ul class="facts" id="famList" style="list-style:none;padding:0"></ul><p class="note">These are just the highlights. Katie and Shannon both traveled all over with their families while they lived overseas. This family gets around.</p></div>
+    <div class="card"><h3 style="font-size:22px;margin-bottom:8px">Where the family has been</h3><ul class="facts" id="famList" style="list-style:none;padding:0"></ul><p class="lbl" style="margin-top:12px">Pins y'all added</p><ul id="upList"></ul>
+      <button type="button" class="go" id="addPin" style="font-size:16px;padding:8px 18px;margin-top:10px">Add a pin</button>
+      <div class="pinForm" id="pinForm"><p style="margin:0 0 6px" id="pinMsg">Tap the spot on the map.</p>
+        <label class="lbl" for="pPlace">Place</label><input id="pPlace" maxlength="40" placeholder="Paris, France" autocomplete="off">
+        <label class="lbl" for="pNote">A few words about it (optional)</label><input id="pNote" maxlength="120" placeholder="Best crêpes of my life" autocomplete="off">
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="go" id="pSave" style="font-size:16px;padding:6px 18px">Save my pin</button><button type="button" id="pCancel">Cancel</button></div></div>
+      <p class="note">These are just the highlights. Katie and Shannon both traveled all over with their families while they lived overseas. This family gets around.</p></div>
   </div>
 </div></section>
 
@@ -138,7 +154,7 @@ s+='<path class="fly" d="M285 154 Q150 210 10 262" fill="none" stroke="#f2b632" 
 s+='<g transform="translate(940 288) rotate(130)"><path d="M0-11 2 -3 11 2 11 4 2 2 1 8 4 10 4 11 0 10 -4 11 -4 10 -1 8 -2 2 -11 4 -11 2 -2 -3Z" fill="#fff"/></g>';
 ORDER.forEach((k,i)=>{if(k==='OC')return;let [x,y]=MAP.lab[k];if(k==='AN')y-=30;if(k==='EU')y+=6;s+=stampSVG(x,y,{NA:'#b23a2a',SA:'#2c7a3a',EU:'#2a5aa8',AF:'#a8681a',AS:'#7a3aa0',AN:'#2a7a96'}[k],k==='AN'?'2026':'VISITED',[-12,8,-6,10,-9,0,6][i])});
 {const [x,y]=MAP.lab.OC;s+='<g class="stamp" transform="translate('+x+' '+(y-6)+')"><circle r="24" fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="5 5"/><text y="6" text-anchor="middle" font-family="Fredoka,Trebuchet MS,sans-serif" font-size="20" font-weight="700" fill="#fff">?</text><text y="40" text-anchor="middle" font-family="Fredoka,Trebuchet MS,sans-serif" font-size="11" font-weight="700" fill="#fff">NEXT STOP</text></g>'}
-s+='<g id="fam">'+FAM.slice().sort((a,b)=>(b[0]==='cs')-(a[0]==='cs')).map(f=>{const c=WHO[f[0]][1];return '<g transform="translate('+f[3]+' '+f[4]+')'+(f[0]==='cs'?' scale(.72)':'')+'"><title>'+f[1]+': '+f[2]+'</title><path d="M0 0C-5-7-7-9-7-12a7 7 0 0 1 14 0c0 3-2 5-7 12Z" fill="'+c+'" stroke="#fff" stroke-width="1.6"/><circle cy="-12" r="2.6" fill="#fff"/></g>'}).join('')+'</g><g id="pins"></g></svg>';
+s+='<g id="fam">'+FAM.slice().sort((a,b)=>(b[0]==='cs')-(a[0]==='cs')).map(f=>{const c=WHO[f[0]][1];return '<g transform="translate('+f[3]+' '+f[4]+')'+(f[0]==='cs'?' scale(.72)':'')+'"><title>'+f[1]+': '+f[2]+'</title><path d="M0 0C-5-7-7-9-7-12a7 7 0 0 1 14 0c0 3-2 5-7 12Z" fill="'+c+'" stroke="#fff" stroke-width="1.6"/><circle cy="-12" r="2.6" fill="#fff"/></g>'}).join('')+'</g><g id="upins"></g><g id="tmpPin"></g><g id="pins"></g></svg>';
 $('map').innerHTML=s;
 const svg=$('map').querySelector('svg'),pinsG=$('pins');
 const paths={};svg.querySelectorAll('.cont').forEach(p=>paths[p.dataset.c]=p);
@@ -160,7 +176,7 @@ function practiceSet(){return CLUES.map((_,i)=>i).sort(()=>Math.random()-.5).sli
 function dkey(){return 'fa-globe-'+TODAY+'-'+(me||'x')}
 function start(daily){if(!me){$('who').animate([{transform:'scale(1)'},{transform:'scale(1.05)'},{transform:'scale(1)'}],{duration:400});$('mapNote').textContent='Pick who\'s traveling first.';return}
   if(daily&&ls.get(dkey(),null)){showDaily();return}
-  G={daily,set:daily?dailySet():practiceSet(),i:0,score:0,right:0,marks:[],lock:false};$('result').hidden=true;$('clue').classList.add('on');$('fam').style.display='none';
+  G={daily,set:daily?dailySet():practiceSet(),i:0,score:0,right:0,marks:[],lock:false};$('result').hidden=true;$('clue').classList.add('on');$('fam').style.display='none';$('upins').style.display='none';$('pop').classList.remove('on');
   $('dailyBtn').disabled=$('practiceBtn').disabled=true;$('mapNote').textContent=daily?'Today\'s trip. Tap the right continent.':'Practice round. Nothing counts, so relax.';
   $('mapBox').scrollIntoView({behavior:'smooth',block:'start'});ask()}
 function ask(){const q=CLUES[G.set[G.i]];G.t0=performance.now();G.lock=false;pinsG.innerHTML='';
@@ -174,17 +190,40 @@ function answer(k){if(!G||G.lock)return;G.lock=true;const q=CLUES[G.set[G.i]],ok
   pinsG.innerHTML='<g transform="translate('+q[2]+' '+q[3]+')"><circle r="12" fill="#fff" opacity=".35"><animate attributeName="r" from="4" to="18" dur="1s" repeatCount="indefinite"/><animate attributeName="opacity" from=".6" to="0" dur="1s" repeatCount="indefinite"/></circle><path d="M0 0C-7-9-9-12-9-16a9 9 0 0 1 18 0c0 4-2 7-9 16Z" fill="#d7263d" stroke="#fff" stroke-width="2"/><circle cy="-16" r="3.4" fill="#fff"/></g>';
   $('clueN').textContent='Clue '+(G.i+1)+' of 10 · '+G.score+' points';
   setTimeout(()=>{G.i++;if(G.i<10)ask();else end()},ok?1900:2800)}
-function end(){$('clue').classList.remove('on');$('fam').style.display='';Object.values(paths).forEach(p=>p.classList.remove('good','bad','answer','dim'));pinsG.innerHTML='';$('dailyBtn').disabled=$('practiceBtn').disabled=false;
+function end(){$('clue').classList.remove('on');$('fam').style.display='';$('upins').style.display='';Object.values(paths).forEach(p=>p.classList.remove('good','bad','answer','dim'));pinsG.innerHTML='';$('dailyBtn').disabled=$('practiceBtn').disabled=false;
   const r={score:G.score,right:G.right,marks:G.marks};
   if(G.daily){ls.set(dkey(),r);send(r)}
   renderResult(r,G.daily);G=null;$('mapNote').textContent='Tap any continent to see where Pam and Paul have been.'}
 function verdict(n){return n===10?'A perfect trip. Pam and Paul would hire you as their tour guide.':n>=8?'Seasoned traveler. Your passport is getting full.':n>=5?'Not bad for a weekend trip.':'Every traveler gets lost once. Try the practice round.'}
 function renderResult(r,daily){$('result').hidden=false;$('result').innerHTML='<p class="lbl" style="margin:0">'+(daily?'Today\'s trip':'Practice round')+'</p><div class="score">'+r.score+' points</div><div class="dots">'+(r.marks||[]).map(m=>'<i class="'+(m?'y':'n')+'"></i>').join('')+'</div><p style="margin:0">'+r.right+' of 10 right. '+verdict(r.right)+'</p>'+(daily?'<p class="note">New clues tomorrow. Practice rounds are always open.</p>':'')}
 function showDaily(){const r=me&&ls.get(dkey(),null);$('dailyBtn').textContent=r?'Done for today':'Today\'s trip';$('dailyBtn').disabled=!!r;if(r)renderResult(r,true);else $('result').hidden=true}
-svg.addEventListener('click',e=>{const p=e.target.closest('.cont');if(!p)return;if(G)answer(p.dataset.c);else showInfo(p.dataset.c)});
+svg.addEventListener('click',e=>{if(placing){placeAt(e);return}const u=e.target.closest('.upin');if(u&&!G){openPop(u.dataset.id,e);return}$('pop').classList.remove('on');const p=e.target.closest('.cont');if(!p)return;if(G)answer(p.dataset.c);else showInfo(p.dataset.c)});
 svg.addEventListener('keydown',e=>{const p=e.target.closest('.cont');if(p&&(e.key==='Enter'||e.key===' ')){e.preventDefault();p.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
 $('dailyBtn').onclick=()=>start(true);$('practiceBtn').onclick=()=>start(false);
 showDaily();
+
+/* ---------- pins the family adds ---------- */
+const PCOL={Cindy:'#ff8a1f',Steve:'#3a7bd5',Pam:'#d7263d',Paul:'#b3a369',Shannon:'#1fa37a',Katie:'#9b3fd6',Patrick:'#2f4bb0',Parker:'#3fae5a',Theo:'#f2b632',Evelyn:'#ff7aa8',Gil:'#cfd8dc'};
+let UP={},placing=false,spot=null,addPinFn=null,delPinFn=null;
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function drawUP(){const ids=Object.keys(UP).sort((a,b)=>UP[a].at-UP[b].at);
+  $('upins').innerHTML=ids.map(id=>{const p=UP[id];return '<g class="upin" data-id="'+id+'" transform="translate('+p.x+' '+p.y+')"><title>'+esc(p.who+': '+p.place)+'</title><path d="M0 0C-6-8-8-10-8-14a8 8 0 0 1 16 0c0 4-2 6-8 14Z" fill="'+(PCOL[p.who]||'#fff')+'" stroke="#fff" stroke-width="2"/><circle cy="-14" r="3" fill="#fff"/></g>'}).join('');
+  $('upList').innerHTML=ids.length?ids.map(id=>'<li><i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:'+(PCOL[UP[id].who]||'#fff')+';margin-right:6px"></i><b>'+esc(UP[id].who)+':</b> '+esc(UP[id].place)+'</li>').join(''):'<li class="note" style="margin:0">No pins yet. Be the first.</li>'}
+function svgPt(e){const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const q=pt.matrixTransform(svg.getScreenCTM().inverse());return{x:Math.round(Math.max(0,Math.min(MAP.W,q.x))*10)/10,y:Math.round(Math.max(0,Math.min(MAP.H,q.y))*10)/10}}
+function placeAt(e){spot=svgPt(e);$('tmpPin').innerHTML='<g transform="translate('+spot.x+' '+spot.y+')"><path d="M0 0C-6-8-8-10-8-14a8 8 0 0 1 16 0c0 4-2 6-8 14Z" fill="'+(PCOL[me]||'#fff')+'" stroke="#fff" stroke-width="2"/><circle cy="-14" r="3" fill="#fff"/></g>';$('pinMsg').textContent='Got it. Tap again to move it, or name the place below.';$('pPlace').focus()}
+function stopPlacing(){placing=false;spot=null;$('tmpPin').innerHTML='';$('mapBox').classList.remove('placing');$('pinForm').classList.remove('on');$('addPin').hidden=false;$('mapNote').textContent='Tap any continent to see where Pam and Paul have been.'}
+$('addPin').onclick=()=>{if(G)return;if(!me){$('who').scrollIntoView({behavior:'smooth',block:'center'});$('mapNote').textContent='Pick your name under Around the World first, then add your pin.';return}
+  if(!addPinFn){$('mapNote').textContent='The pin board isn\'t connected right now. Try again in a minute.';return}
+  placing=true;$('mapBox').classList.add('placing');$('pinForm').classList.add('on');$('addPin').hidden=true;$('pinMsg').textContent='Adding a pin for '+me+'. Tap the spot on the map.';$('pPlace').value='';$('pNote').value='';$('mapNote').textContent='Tap the spot where you\'ve been.';$('mapBox').scrollIntoView({behavior:'smooth',block:'start'})};
+$('pCancel').onclick=stopPlacing;
+$('pSave').onclick=async()=>{const place=$('pPlace').value.trim(),note=$('pNote').value.trim();if(!spot){$('pinMsg').textContent='Tap the map first to drop your pin.';return}if(!place){$('pinMsg').textContent='Give the place a name.';$('pPlace').focus();return}
+  $('pSave').disabled=true;try{await addPinFn({who:me,place,note,x:spot.x,y:spot.y,at:Date.now()});stopPlacing();$('mapNote').textContent='Pinned! The whole family can see it now.'}catch(e){$('pinMsg').textContent='That pin didn\'t save. Try once more.'}$('pSave').disabled=false};
+let delArm=null;
+function openPop(id,e){const p=UP[id];if(!p)return;const r=$('mapBox').getBoundingClientRect(),pop=$('pop');delArm=null;
+  pop.innerHTML='<small style="color:'+(PCOL[p.who]||'#333')+';font-weight:800">'+esc(p.who)+'</small><b>'+esc(p.place)+'</b>'+(p.note?'<div>'+esc(p.note)+'</div>':'')+'<button type="button" id="popDel">Remove pin</button>';
+  pop.style.left=Math.min(r.width-250,Math.max(8,e.clientX-r.left+10))+'px';pop.style.top=Math.max(8,e.clientY-r.top-20)+'px';pop.classList.add('on');
+  $('popDel').onclick=async ev=>{ev.stopPropagation();if(delArm!==id){delArm=id;$('popDel').textContent='Tap again to remove it';return}try{await delPinFn(id);pop.classList.remove('on')}catch(err){$('popDel').textContent='Couldn\'t remove it'}}}
+drawUP();
 
 /* ---------- family board ---------- */
 let BOARD={},post=null;
@@ -194,6 +233,8 @@ function renderBoard(){const rows=PLAYERS.filter(p=>BOARD[p]).sort((a,b)=>BOARD[
 renderBoard();
 (async()=>{try{const V='10.12.2',A=await import('https://www.gstatic.com/firebasejs/'+V+'/firebase-app.js'),F=await import('https://www.gstatic.com/firebasejs/'+V+'/firebase-firestore.js');
   const DB=F.getFirestore(A.initializeApp(FB_CFG));post=(id,d)=>F.setDoc(F.doc(DB,'globe',id),d);
+  addPinFn=d=>F.addDoc(F.collection(DB,'pins'),d);delPinFn=id=>F.deleteDoc(F.doc(DB,'pins',id));
+  F.onSnapshot(F.collection(DB,'pins'),s=>{UP={};s.docs.forEach(x=>{const v=x.data();if(PLAYERS.includes(v.who)&&typeof v.x==='number')UP[x.id]=v});drawUP()},()=>{$('upList').innerHTML='<li class="note" style="margin:0">The pin board isn\'t open yet.</li>'});
   const pre=TODAY+'_';F.onSnapshot(F.query(F.collection(DB,'globe'),F.where(F.documentId(),'>=',pre),F.where(F.documentId(),'<=',pre+'')),s=>{BOARD={};s.docs.forEach(x=>{const p=x.id.slice(pre.length),v=x.data();if(PLAYERS.includes(p)&&typeof v.score==='number')BOARD[p]=v});renderBoard()},()=>{$('boardNote').textContent='The family board isn\'t open yet. Your score is saved on this device.'})}
   catch(e){$('boardNote').textContent='The family board couldn\'t load. Your score is saved on this device.'}})();
 }
