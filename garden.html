@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Pam's Garden · Family Arcade</title>
+<title>The Family Plot · Family Arcade</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
-/* VOICE: Pam the gardener and music teacher. Warm, a little bit of a lesson, lots of blooms.
-   IDEA: a garden bed where every flower sings one note.
-   COLOUR+TYPE: arcade pine, morning sky, flower colors; Fredoka + Nunito. */
+/* VOICE: a garden club for a family who knows their music. Friendly, a little competitive.
+   IDEA: name the tune, and your garden bed grows. Your bed is your scoreboard.
+   COLOUR+TYPE: arcade pine, garden greens, flower pinks, gold; Fredoka + Nunito. */
 :root{color-scheme:dark;--bg:#0d2620;--panel:#14382f;--ink:#f6f2ea;--mute:#b8cbc3;--red:#d7263d;--gold:#f2b632;--line:#245247;--pink:#ff7aa8;--ok:#3fae5a}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
@@ -30,226 +30,252 @@ button:disabled{opacity:.45;cursor:default}
 .chips{display:flex;flex-wrap:wrap;gap:7px}.chips button{min-height:40px;padding:5px 13px;font-size:15px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
-.gbox{position:relative;border-radius:18px;overflow:hidden;box-shadow:0 0 0 2px #2f6b4f;background:#bfe6f7}
-.gbox svg{display:block;width:100%;height:auto;touch-action:manipulation;user-select:none;-webkit-user-select:none}
-.fl{cursor:pointer}
-.fl .head{transform-box:fill-box;transform-origin:center;transition:transform .18s}
-.fl.on .head{transform:scale(1.28)}
-.fl .glow{opacity:0;transition:opacity .15s}.fl.on .glow{opacity:.75}
-.fl.hint .glow{opacity:.95}
-.fl .sw{transform-box:fill-box;transform-origin:bottom center;animation:sway 4s ease-in-out infinite alternate}
-@keyframes sway{from{transform:rotate(-2deg)}to{transform:rotate(2deg)}}
-.banner{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:#fff;color:#1e3326;border-radius:16px;padding:8px 18px;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.25);width:min(92%,560px);display:none}
-.banner.on{display:block}
-.banner b{font:600 clamp(18px,2.4vw,24px) Fredoka,sans-serif;display:block}
-.banner small{color:#4d6b58;font-weight:700}
-.hearts{font-size:20px;letter-spacing:4px}
-.layout{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start;margin-top:16px}
+.layout{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;align-items:start}
 @media (max-width:900px){.layout{grid-template-columns:1fr}}
-.songs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:8px}
-.songs button{border-radius:12px;font-size:14px;min-height:52px;line-height:1.15;padding:6px 10px;text-align:left}
-.songs button small{display:block;color:var(--mute);font:600 11px Nunito,sans-serif}
-.songs button[aria-pressed=true] small{color:#3a4a44}
-.seed{border:2px dashed #7a5a3a;border-radius:12px;padding:10px;background:#2a2016;color:#e9d9c0;font-size:14px}
-.seed b{font-family:Fredoka,sans-serif;font-size:16px;color:#ffd38a;display:block}
-.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:16px}
-.choices{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
-.choices button{border-radius:12px;font-size:15px}
-.choices button.right{background:var(--ok);border-color:var(--ok);color:#08200f}
-.choices button.wrong{background:var(--red);border-color:var(--red);color:#fff}
-.big{font:700 34px Fredoka,sans-serif;color:var(--gold)}
+.stage{background:linear-gradient(180deg,#1d4b3a,#14382f);border-radius:18px;padding:18px;box-shadow:0 0 0 2px #2f6b4f;min-height:360px}
+.qhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.qhead small{font:700 12px Nunito,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.qhead b{font:600 18px Fredoka,sans-serif;color:var(--gold)}
+.prompt{font:600 clamp(22px,3vw,30px) Fredoka,sans-serif;margin:14px 0 6px}
+.sub{color:var(--mute);margin:0 0 12px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:520px){.opts{grid-template-columns:1fr}}
+.opts button{border-radius:14px;min-height:56px;font-size:16px;line-height:1.2;padding:8px 12px;background:#0d2620}
+.opts button.right{background:var(--ok);border-color:var(--ok);color:#08200f}
+.opts button.wrong{background:var(--red);border-color:var(--red);color:#fff}
+.player{display:flex;align-items:center;gap:12px;margin:6px 0 14px}
+.eq{display:flex;gap:4px;align-items:end;height:34px}
+.eq i{width:7px;background:var(--pink);border-radius:3px;height:6px}
+.eq.on i{animation:eq .6s ease-in-out infinite alternate}.eq.on i:nth-child(2){animation-delay:-.2s}.eq.on i:nth-child(3){animation-delay:-.4s}.eq.on i:nth-child(4){animation-delay:-.1s}.eq.on i:nth-child(5){animation-delay:-.3s}
+@keyframes eq{from{height:6px}to{height:32px}}
+.fact{background:#0d2620;border-radius:12px;padding:10px 14px;margin-top:12px;font-size:15px;display:none}.fact.on{display:block}
+.steps{display:flex;gap:6px;margin-top:4px}.steps i{width:12px;height:12px;border-radius:50%;background:#2a4a40;display:inline-block}.steps i.y{background:var(--ok)}.steps i.n{background:var(--red)}.steps i.c{background:var(--gold)}
+.big{font:700 44px Fredoka,sans-serif;color:var(--gold);line-height:1}
+table{width:100%;border-collapse:collapse}td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left}th{font:600 13px Nunito,sans-serif;color:var(--mute)}
+td.n{text-align:right;font:600 16px Fredoka,sans-serif;color:var(--gold);white-space:nowrap}
+.beds{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin-top:10px}
+.bed{background:#0d2620;border-radius:14px;padding:10px 12px}
+.bed svg{display:block;width:100%;height:auto}
+.bed h4{margin:0;font:600 17px Fredoka,sans-serif;display:flex;justify-content:space-between;align-items:baseline}
+.bed h4 span{font:700 12px Nunito,sans-serif;color:var(--mute)}
+.bed p{margin:2px 0 0;font-size:13px;color:var(--mute)}
 </style>
 </head>
 <body>
 <header class="band" style="padding-bottom:0"><div class="wrap top">
-  <div><h1>Pam's Garden <span>·</span> <span style="color:var(--ink)">every flower sings</span></h1>
-    <p>Eleven flowers, eleven notes. Tap them to play, echo a song back to the garden, or name that tune like you're in Mrs. Pam's music class.</p></div>
+  <div><h1>The Family Plot <span>·</span> <span style="color:var(--ink)">name that tune, grow your garden</span></h1>
+    <p>Real music, played with full harmony. Name the tune, the composer and the era. Every right answer plants something in your garden bed.</p></div>
   <nav class="nav"><a href="./">Treat Toss</a><a href="words.html">Daily Rack</a><a href="five.html">Daily Five</a><a href="table.html">Kitchen Table</a><a href="art.html">Art Studio</a><a href="race.html">Saturday Night Dirt</a><a href="globe.html">Where in the World Are All Y'all?</a></nav>
 </div></header>
 
-<section class="band" style="padding-top:16px"><div class="wrap">
-  <div class="gbox" id="gbox">
-    <div id="garden"></div>
-    <div class="banner" id="banner"><small id="bSmall"></small><b id="bText"></b><div class="hearts" id="hearts"></div></div>
+<section class="band" style="padding-top:16px"><div class="wrap layout">
+  <div class="stage" id="stage"></div>
+  <div style="display:grid;gap:14px">
+    <div class="card"><p class="lbl">Who's playing?</p><div class="chips" id="who"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button type="button" class="go" id="dailyBtn">Today's round</button><button type="button" id="practiceBtn">Practice round</button></div>
+      <p class="note" id="clipNote"></p></div>
+    <div class="card"><h3 style="font-size:22px;margin-bottom:8px">Today's family board</h3>
+      <table><thead><tr><th>Player</th><th style="text-align:right">Right</th><th style="text-align:right">Points</th></tr></thead><tbody id="tb"></tbody></table>
+      <p class="note" id="boardNote">Five tunes and three '60s and '70s questions a day.</p></div>
+    <div class="card"><h3 style="font-size:20px;margin-bottom:6px">How a round works</h3>
+      <p style="margin:0">Each tune: name it first (100 points, plus up to 50 for speed). Then name the composer (+50) and the era (+25). The three music trivia questions are worth 100 each.</p>
+      <p class="note">The clips get shorter as the week goes on. Monday you hear twelve notes. By Sunday, just six. Every right answer plants a seed in your bed. Play a few days in a row and things start to bloom. Skip a few days and your bed wilts.</p></div>
   </div>
-  <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:10px">
-    <div class="chips" id="modes">
-      <button type="button" data-m="free" aria-pressed="true">Play the garden</button>
-      <button type="button" data-m="echo" aria-pressed="false">Echo garden</button>
-      <button type="button" data-m="tune" aria-pressed="false">Name that tune</button>
-    </div>
-    <div class="chips">
-      <button type="button" id="labels">Labels: Do Re Mi</button>
-      <button type="button" id="sound">Sound: Music box</button>
-    </div>
-  </div>
+</div></section>
 
-  <div class="layout">
-    <div class="card" id="panel"></div>
-    <div style="display:grid;gap:14px">
-      <div class="card"><h3 style="font-size:22px;margin-bottom:6px">Pam's Picks</h3>
-        <p style="margin:0 0 10px">Two seed packets saved for Pam's two favorite songs. They'll bloom right here once we know what they are.</p>
-        <div style="display:grid;gap:8px"><div class="seed"><b>Pam's pick #1</b>Still in the seed packet. Coming soon.</div><div class="seed"><b>Pam's pick #2</b>Still in the seed packet. Coming soon.</div></div></div>
-      <div class="card"><h3 style="font-size:20px;margin-bottom:6px">Music class with Mrs. Pam</h3>
-        <p style="margin:0">Each flower is one note of the scale. The tall ones on the right sing high, and the short ones on the left sing low. Do-Re-Mi is how singers name the notes, and C-D-E is how piano players name them. Same notes either way.</p>
-        <p class="note">On a keyboard, the row A S D F G H J K L ; ' plays the flowers left to right.</p></div>
-    </div>
-  </div>
+<section class="band" style="padding-top:0"><div class="wrap">
+  <div class="card"><div class="qhead"><h3 style="font-size:24px">The family garden</h3><span class="note" style="margin:0" id="season"></span></div>
+    <div class="beds" id="beds"></div></div>
 </div></section>
 
 <script>
 {
 const $=id=>document.getElementById(id);
+const PLAYERS=['Cindy','Steve','Pam','Paul','Shannon','Katie','Patrick','Parker','Theo','Evelyn','Gil'];
+const FB_CFG={apiKey:"AIzaSyA8j9hPPCaSJVE-pSOT37vLUY8sSff3L2Q",authDomain:"family-arcade-77ffc.firebaseapp.com",projectId:"family-arcade-77ffc",appId:"1:92873140313:web:b3699b0b961e10ae0c2948"};
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const pad=n=>String(n).padStart(2,'0'),dstr=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const now=new Date(),TODAY=dstr(now);
+function h32(s){let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0}
+function shuffled(arr,seed){const a=arr.slice();let x=h32(seed);for(let i=a.length-1;i>0;i--){x=Math.imul(x^x>>>13,1597334677)>>>0;const j=x%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+const rshuf=a=>a.slice().sort(()=>Math.random()-.5);
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
-/* ---------- notes and flowers ---------- */
-const NOTES=['G3','A3','B3','C4','D4','E4','F4','G4','A4','B4','C5'];
-const SOLF={G3:'Sol',A3:'La',B3:'Ti',C4:'Do',D4:'Re',E4:'Mi',F4:'Fa',G4:'Sol',A4:'La',B4:'Ti',C5:'Do'};
-const FREQ={G3:196,A3:220,B3:246.94,C4:261.63,D4:293.66,E4:329.63,F4:349.23,G4:392,A4:440,B4:493.88,C5:523.25};
-const COLS=['#e8455a','#ff7a3d','#f2b632','#ffd93b','#9ad94a','#3fbf7f','#2fb3c7','#4a8be0','#7a5ae0','#c25ad6','#ff6fae'];
-const KIND=['daisy','tulip','sun','daisy','poppy','tulip','daisy','poppy','tulip','daisy','sun'];
+/* ---------- the music: public-domain melodies only, never lyrics ---------- */
+const ERAS=['Baroque (1600–1750)','Classical (1750–1820)','Romantic (1820–1900)','Early 1900s','Folk tradition'];
+const TUNES=[
+ {id:'elise',t:'Für Elise',c:'Ludwig van Beethoven',e:1,y:1810,k:'A m',bpm:76,m:'E5:.25 D#5:.25 E5:.25 D#5:.25 E5:.25 B4:.25 D5:.25 C5:.25 A4:.75 C4:.25 E4:.25 A4:.25 B4:.75 E4:.25 G#4:.25 B4:.25 C5:.75 E4:.25 E5:.25 D#5:.25 E5:.25 D#5:.25 E5:.25 B4:.25 D5:.25 C5:.25 A4:.75 C4:.25 E4:.25 A4:.25 B4:.75 E4:.25 C5:.25 B4:.25 A4:1.5',f:'Nobody is completely sure who "Elise" was. The piece wasn\'t published until 40 years after Beethoven died.'},
+ {id:'nacht',t:'Eine kleine Nachtmusik',c:'Wolfgang Amadeus Mozart',e:1,y:1787,k:'G',bpm:132,m:'G4:1.5 D4:.5 G4:1.5 D4:.5 G4:.5 D4:.5 G4:.5 B4:.5 D5:2 C5:1.5 A4:.5 C5:1.5 A4:.5 C5:.5 A4:.5 F#4:.5 A4:.5 D4:2',f:'The title means "a little night music." Mozart wrote it the same summer he was working on Don Giovanni.'},
+ {id:'turca',t:'Rondo alla Turca (Turkish March)',c:'Wolfgang Amadeus Mozart',e:1,y:1783,k:'A m',bpm:116,m:'B4:.25 A4:.25 G#4:.25 A4:.25 C5:1 D5:.25 C5:.25 B4:.25 C5:.25 E5:1 F5:.25 E5:.25 D#5:.25 E5:.25 B5:.25 A5:.25 G#5:.25 A5:.25 B5:.25 A5:.25 G#5:.25 A5:.25 C6:2',f:'It imitates the sound of Ottoman military bands, which were all the rage in Vienna at the time.'},
+ {id:'fifth',t:'Symphony No. 5',c:'Ludwig van Beethoven',e:1,y:1808,k:'C m',bpm:108,m:'G4:.5 G4:.5 G4:.5 D#4:3.5 F4:.5 F4:.5 F4:.5 D4:3.5 G4:.5 G4:.5 G4:.5 D#4:.5 G#4:.5 G#4:.5 G#4:.5 G4:.5 D#5:.5 D#5:.5 D#5:.5 C5:2',f:'Probably the most famous four notes in music. During World War II they doubled as Morse code for V, for victory.'},
+ {id:'ode',t:'Ode to Joy (Symphony No. 9)',c:'Ludwig van Beethoven',e:1,y:1824,k:'D',bpm:110,m:'F#4:1 F#4:1 G4:1 A4:1 A4:1 G4:1 F#4:1 E4:1 D4:1 D4:1 E4:1 F#4:1 F#4:1.5 E4:.5 E4:2 F#4:1 F#4:1 G4:1 A4:1 A4:1 G4:1 F#4:1 E4:1 D4:1 D4:1 E4:1 F#4:1 E4:1.5 D4:.5 D4:2',f:'Beethoven was almost completely deaf when the Ninth premiered. Someone had to turn him around so he could see the applause.'},
+ {id:'mountain',t:'In the Hall of the Mountain King',c:'Edvard Grieg',e:2,y:1875,k:'A m',bpm:150,m:'A3:.5 B3:.5 C4:.5 D4:.5 E4:.5 C4:.5 E4:1 D#4:.5 B3:.5 D#4:1 D4:.5 A#3:.5 D4:1 A3:.5 B3:.5 C4:.5 D4:.5 E4:.5 C4:.5 E4:.5 A4:.5 G4:.5 E4:.5 C4:.5 E4:.5 G4:2',f:'Written for the play Peer Gynt. Grieg himself said he could hardly stand to listen to it.'},
+ {id:'morning',t:'Morning Mood',c:'Edvard Grieg',e:2,y:1875,k:'C',bpm:150,m:'G4:1 E4:1 D4:1 C4:1 D4:1 E4:1 G4:1 E4:1 D4:1 C4:.5 D4:.5 E4:.5 D4:.5 E4:1 G4:1 E4:1 G4:1 A4:1 E4:1 A4:1 G4:1 E4:1 D4:1 C4:3',f:'Also from Peer Gynt. It\'s the sound of sunrise, which makes it a fine garden song.'},
+ {id:'toccata',t:'Toccata and Fugue in D minor',c:'Johann Sebastian Bach',e:0,y:1708,k:'D m',bpm:72,m:'A5:.25 G5:.25 A5:2 G5:.25 F5:.25 E5:.25 D5:.25 C#5:1 D5:2 A4:.25 G4:.25 A4:2 E4:.5 F4:.5 C#4:.5 D4:2',f:'The spooky organ piece from a hundred old horror movies. Some scholars doubt Bach actually wrote it.'},
+ {id:'canon',t:'Canon in D',c:'Johann Pachelbel',e:0,y:1694,k:'D',bpm:66,m:'F#5:2 E5:2 D5:2 C#5:2 B4:2 A4:2 B4:2 C#5:2 D5:1 C#5:1 B4:1 A4:1 G4:1 F#4:1 G4:1 E4:1',f:'Forgotten for almost 300 years, then rediscovered in the 1900s. Now it shows up at about half the weddings in America.'},
+ {id:'tell',t:'William Tell Overture',c:'Gioachino Rossini',e:2,y:1829,k:'C',bpm:136,m:'G4:.25 G4:.25 G4:.5 G4:.25 G4:.25 G4:.5 G4:.25 G4:.25 C5:.5 D5:.5 E5:.5 G4:.25 G4:.25 G4:.5 G4:.25 G4:.25 G4:.5 G4:.25 G4:.25 C5:.5 E5:.5 D5:.5 B4:.5 G4:.25 G4:.25 G4:.5 G4:.25 G4:.25 G4:.5 G4:.25 G4:.25 C5:.5 D5:.5 E5:1 C5:.5 E5:.5 G5:1.5',f:'Hi-yo, Silver! It was the theme for The Lone Ranger on radio and TV.'},
+ {id:'cancan',t:'Can-Can (Galop Infernal)',c:'Jacques Offenbach',e:2,y:1858,k:'C',bpm:144,m:'C4:1 D4:.5 F4:.5 E4:.5 D4:.5 G4:1 G4:1 G4:.5 A4:.5 E4:.5 F4:.5 D4:1 D4:1 D4:.5 F4:.5 E4:.5 D4:.5 C4:.5 C5:.5 B4:.5 A4:.5 G4:.5 F4:.5 E4:.5 D4:.5 C4:2',f:'From the operetta Orpheus in the Underworld. The high-kicking dance came along with it.'},
+ {id:'habanera',t:'Habanera (from Carmen)',c:'Georges Bizet',e:2,y:1875,k:'D m',bpm:72,m:'D5:1 C#5:.5 C5:.5 C5:.75 B4:.25 A#4:.5 A4:.5 G#4:.75 G4:.25 F4:.5 E4:.5 F4:1 E4:.5 D4:.5 D5:1 C#5:.5 C5:.5 C5:.75 B4:.25 A#4:.5 A4:.5 G#4:.75 G4:.25 F4:.5 E4:.5 F4:2',f:'Carmen got a cool reception at its premiere. Bizet died three months later, never knowing it would become one of the most performed operas of all time.'},
+ {id:'spring',t:'Spring (The Four Seasons)',c:'Antonio Vivaldi',e:0,y:1725,k:'C',bpm:100,m:'C5:.5 E5:.5 E5:.5 E5:.5 D5:.25 C5:.25 G5:1.5 G5:.25 F5:.25 E5:.5 E5:.5 E5:.5 D5:.25 C5:.25 G5:1.5 G5:.25 F5:.25 E5:.5 F5:.25 G5:.25 F5:.5 E5:.5 D5:1.5',f:'Vivaldi wrote little poems to go with each season. Spring has birdsong, a babbling brook and a thunderstorm.'},
+ {id:'bee',t:'Flight of the Bumblebee',c:'Nikolai Rimsky-Korsakov',e:2,y:1900,k:'A m',bpm:132,m:'E5:.25 D#5:.25 D5:.25 C#5:.25 D5:.25 C#5:.25 C5:.25 B4:.25 C5:.25 B4:.25 A#4:.25 A4:.25 G#4:.25 G4:.25 F#4:.25 F4:.25 E4:.25 F4:.25 E4:.25 D#4:.25 E4:.25 F4:.25 F#4:.25 G4:.25 G#4:.25 A4:.25 A#4:.25 B4:.25 C5:.25 C#5:.25 D5:.25 D#5:.25 E5:1',f:'In the opera, a prince gets turned into a bumblebee so he can fly off and visit his father. A garden favorite, obviously.'},
+ {id:'ent',t:'The Entertainer',c:'Scott Joplin',e:3,y:1902,k:'C',bpm:84,m:'D4:.25 D#4:.25 E4:.25 C5:.5 E4:.25 C5:.5 E4:.25 C5:1.25 C5:.25 D5:.25 D#5:.25 E5:.25 C5:.25 D5:.25 E5:.5 B4:.25 D5:.5 C5:1.5 D4:.25 D#4:.25 E4:.25 C5:.5 E4:.25 C5:.5 E4:.25 C5:1.25 A4:.25 G4:.25 F#4:.25 A4:.25 C5:.25 E5:.5 D5:.25 C5:.25 A4:.25 D5:1.5',f:'Joplin was the King of Ragtime. The Entertainer made a huge comeback in 1973 thanks to the movie The Sting.'},
+ {id:'ballgame',t:'Take Me Out to the Ball Game',c:'Albert Von Tilzer',e:3,y:1908,k:'C',bpm:150,m:'C5:2 A4:1 G4:1 E4:1 G4:3 D4:3 C5:2 A4:1 G4:1 E4:1 G4:5 A4:1 G#4:1 A4:1 E4:1 F4:1 G4:1 A4:2 F4:1 D4:3',f:'Neither songwriter had been to a baseball game when they wrote it. Now it\'s sung at every seventh-inning stretch.'},
+ {id:'danube',t:'The Blue Danube',c:'Johann Strauss II',e:2,y:1866,k:'D',bpm:170,m:'D4:1 D4:1 F#4:1 A4:1 A4:2 A5:.5 A5:2.5 F#5:.5 F#5:2.5 D4:1 D4:1 F#4:1 A4:1 A4:2 A5:.5 A5:2.5 G5:.5 G5:2.5 C#4:1 C#4:1 E4:1 B4:1 B4:2 B5:.5 B5:2.5 G#5:.5 G#5:2.5',f:'The Waltz King\'s biggest hit. It floats through the spaceship scene in 2001: A Space Odyssey.'},
+ {id:'scarb',t:'Scarborough Fair',c:'Traditional English ballad',e:4,y:0,k:'A m',bpm:120,m:'A4:2 A4:1 E5:1 E5:1 E5:1 B4:1.5 C5:.5 B4:1 A4:3 E5:1 G5:2 A5:1 G5:1 E5:1 F#5:1 D5:1 E5:3',f:'A ballad that goes back centuries. The herbs in it are parsley, sage, rosemary and thyme. Pam probably grows all four.'},
+];
+const COMPOSERS=[...new Set(TUNES.map(t=>t.c))].concat(['Franz Schubert','Frédéric Chopin','George Frideric Handel','Johannes Brahms','John Philip Sousa','Pyotr Ilyich Tchaikovsky','Stephen Foster','Antonín Dvořák']);
+const TB=Object.fromEntries(TUNES.map(t=>[t.id,t]));
 
-/* ---------- songs: public-domain melodies only ---------- */
-const SONGS=[
- ['twinkle','Twinkle, Twinkle, Little Star','Mozart variations, 1785','C4:1 C4:1 G4:1 G4:1 A4:1 A4:1 G4:2 F4:1 F4:1 E4:1 E4:1 D4:1 D4:1 C4:2 G4:1 G4:1 F4:1 F4:1 E4:1 E4:1 D4:2 G4:1 G4:1 F4:1 F4:1 E4:1 E4:1 D4:2 C4:1 C4:1 G4:1 G4:1 A4:1 A4:1 G4:2 F4:1 F4:1 E4:1 E4:1 D4:1 D4:1 C4:2'],
- ['mary','Mary Had a Little Lamb','1830','E4:1 D4:1 C4:1 D4:1 E4:1 E4:1 E4:2 D4:1 D4:1 D4:2 E4:1 G4:1 G4:2 E4:1 D4:1 C4:1 D4:1 E4:1 E4:1 E4:1 E4:1 D4:1 D4:1 E4:1 D4:1 C4:4'],
- ['ode','Ode to Joy','Beethoven, 1824','E4:1 E4:1 F4:1 G4:1 G4:1 F4:1 E4:1 D4:1 C4:1 C4:1 D4:1 E4:1 E4:1.5 D4:.5 D4:2 E4:1 E4:1 F4:1 G4:1 G4:1 F4:1 E4:1 D4:1 C4:1 C4:1 D4:1 E4:1 D4:1.5 C4:.5 C4:2'],
- ['jingle','Jingle Bells','1857','E4:1 E4:1 E4:2 E4:1 E4:1 E4:2 E4:1 G4:1 C4:1.5 D4:.5 E4:4 F4:1 F4:1 F4:1.5 F4:.5 F4:1 E4:1 E4:1 E4:.5 E4:.5 E4:1 D4:1 D4:1 E4:1 D4:2 G4:2 E4:1 E4:1 E4:2 E4:1 E4:1 E4:2 E4:1 G4:1 C4:1.5 D4:.5 E4:4 F4:1 F4:1 F4:1.5 F4:.5 F4:1 E4:1 E4:1 E4:.5 E4:.5 G4:1 G4:1 F4:1 D4:1 C4:4'],
- ['deck','Deck the Halls','Welsh carol tune','G4:1.5 F4:.5 E4:1 D4:1 C4:1 D4:1 E4:1 C4:1 D4:.5 E4:.5 F4:.5 D4:.5 E4:1.5 D4:.5 C4:1 B3:1 C4:2 G4:1.5 F4:.5 E4:1 D4:1 C4:1 D4:1 E4:1 C4:1 D4:.5 E4:.5 F4:.5 D4:.5 E4:1.5 D4:.5 C4:1 B3:1 C4:2'],
- ['auld','Auld Lang Syne','Scottish, 1788','G3:1 C4:1.5 C4:.5 C4:1 E4:1 D4:1.5 C4:.5 D4:1 E4:.5 D4:.5 C4:1.5 C4:.5 E4:1 G4:1 A4:3 A4:1 G4:1.5 E4:.5 E4:1 C4:1 D4:1.5 C4:.5 D4:1 E4:.5 D4:.5 C4:1.5 A3:.5 A3:1 G3:1 C4:3'],
- ['brahms','Brahms\' Lullaby','1868','E4:.5 E4:.5 G4:2 E4:.5 E4:.5 G4:2 E4:.5 G4:.5 C5:1 B4:1.5 A4:.5 A4:1 G4:1 D4:.5 E4:.5 F4:1 D4:1 D4:.5 E4:.5 F4:2 D4:.5 F4:.5 B4:.5 A4:.5 G4:1 B4:1 C5:2'],
- ['susanna','Oh! Susanna','Stephen Foster, 1848','C4:.5 D4:.5 E4:1 G4:1 G4:1.5 A4:.5 G4:1 E4:1 C4:1.5 D4:.5 E4:1 E4:1 D4:1 C4:1 D4:2 C4:.5 D4:.5 E4:1 G4:1 G4:1.5 A4:.5 G4:1 E4:1 C4:1.5 D4:.5 E4:1 E4:1 D4:1 D4:1 C4:3'],
- ['row','Row, Row, Row Your Boat','1852','C4:1.5 C4:1.5 C4:1 D4:.5 E4:1.5 E4:1 D4:.5 E4:1 F4:.5 G4:3 C5:.5 C5:.5 C5:.5 G4:.5 G4:.5 G4:.5 E4:.5 E4:.5 E4:.5 C4:.5 C4:.5 C4:.5 G4:1 F4:.5 E4:1 D4:.5 C4:3'],
- ['london','London Bridge','English, 1700s','G4:1.5 A4:.5 G4:1 F4:1 E4:1 F4:1 G4:2 D4:1 E4:1 F4:2 E4:1 F4:1 G4:2 G4:1.5 A4:.5 G4:1 F4:1 E4:1 F4:1 G4:2 D4:2 G4:2 E4:1 C4:3'],
- ['frere','Frère Jacques','French round, 1700s','C4:1 D4:1 E4:1 C4:1 C4:1 D4:1 E4:1 C4:1 E4:1 F4:1 G4:2 E4:1 F4:1 G4:2 G4:.5 A4:.5 G4:.5 F4:.5 E4:1 C4:1 G4:.5 A4:.5 G4:.5 F4:.5 E4:1 C4:1 C4:1 G3:1 C4:2 C4:1 G3:1 C4:2'],
- ['yankee','Yankee Doodle','1700s','C4:.5 C4:.5 D4:.5 E4:.5 C4:.5 E4:.5 D4:.5 G3:.5 C4:.5 C4:.5 D4:.5 E4:.5 C4:1 B3:1 C4:.5 C4:.5 D4:.5 E4:.5 F4:.5 E4:.5 D4:.5 C4:.5 B3:.5 G3:.5 A3:.5 B3:.5 C4:1 C4:1'],
- ['oldmac','Old MacDonald','American, 1917','C4:1 C4:1 C4:1 G3:1 A3:1 A3:1 G3:2 E4:1 E4:1 D4:1 D4:1 C4:3']
-].map(([id,title,when,str])=>({id,title,when,notes:str.split(' ').map(t=>{const[n,d]=t.split(':');return{n,d:+d}})}));
-const SBY=Object.fromEntries(SONGS.map(s=>[s.id,s]));
+/* ---------- '60s and '70s music trivia: facts only, no lyrics ---------- */
+const TRIV=[
+ ['Which band recorded "Hotel California" in 1976?','Eagles',['Fleetwood Mac','The Doobie Brothers','Steely Dan']],
+ ['What was the last album The Beatles recorded together?','Abbey Road',['Let It Be','The White Album','Sgt. Pepper\'s Lonely Hearts Club Band']],
+ ['In what year was the Woodstock festival held?','1969',['1967','1968','1971']],
+ ['Who had a number one hit with "Respect" in 1967?','Aretha Franklin',['Diana Ross','Gladys Knight','Dionne Warwick']],
+ ['Diana Ross sang lead for which Motown group?','The Supremes',['The Marvelettes','Martha and the Vandellas','The Shirelles']],
+ ['Fleetwood Mac\'s monster 1977 album was called…','Rumours',['Tusk','Mirage','Fleetwood Mac']],
+ ['"Bohemian Rhapsody" (1975) is by which band?','Queen',['Led Zeppelin','The Who','Pink Floyd']],
+ ['Which band released "Stairway to Heaven" in 1971?','Led Zeppelin',['Deep Purple','Black Sabbath','The Rolling Stones']],
+ ['"Dancing Queen" (1976) was a hit for…','ABBA',['The Bee Gees','Boney M.','Donna Summer']],
+ ['In what year did Elvis film his famous TV "comeback special"?','1968',['1964','1970','1973']],
+ ['Which group recorded "Good Vibrations" in 1966?','The Beach Boys',['The Mamas & the Papas','The Byrds','The Turtles']],
+ ['"Sweet Home Alabama" (1974) was recorded by…','Lynyrd Skynyrd',['The Allman Brothers Band','ZZ Top','The Marshall Tucker Band']],
+ ['The Bee Gees\' biggest-selling soundtrack was for which 1977 movie?','Saturday Night Fever',['Grease','Thank God It\'s Friday','Fame']],
+ ['Who recorded "Midnight Train to Georgia" in 1973?','Gladys Knight & the Pips',['The Pointer Sisters','Aretha Franklin','The Staple Singers']],
+ ['The Allman Brothers Band made which Georgia city their home base?','Macon',['Athens','Savannah','Augusta']],
+ ['Which singer, raised in Macon, Georgia, recorded "(Sittin\' On) The Dock of the Bay," released in 1968?','Otis Redding',['Little Richard','James Brown','Sam Cooke']],
+ ['Who sang the 1970 hit "Rainy Night in Georgia"?','Brook Benton',['Ray Charles','Bill Withers','Al Green']],
+ ['Ray Charles won a Grammy in 1960 for which song, later made Georgia\'s state song?','Georgia on My Mind',['Hit the Road Jack','I Can\'t Stop Loving You','What\'d I Say']],
+ ['Who wrote and recorded "American Pie" in 1971?','Don McLean',['James Taylor','Cat Stevens','Gordon Lightfoot']],
+ ['"Bridge Over Troubled Water" (1970) was a hit for…','Simon & Garfunkel',['The Carpenters','Bread','Crosby, Stills & Nash']],
+ ['Carole King\'s 1971 album that spent 15 weeks at number one was…','Tapestry',['Rhymes & Reasons','Music','Fantasy']],
+ ['Which Bruce Springsteen album came out in 1975?','Born to Run',['Born in the U.S.A.','The River','Nebraska']],
+ ['Johnny Cash recorded a famous live album in 1968 at…','Folsom Prison',['San Quentin','The Grand Ole Opry','Carnegie Hall']],
+ ['What was The Beatles\' first number one hit in the U.S., in 1964?','I Want to Hold Your Hand',['She Loves You','Love Me Do','Can\'t Buy Me Love']],
+ ['"Mrs. Robinson" is tied to which 1967 movie?','The Graduate',['Midnight Cowboy','Bonnie and Clyde','Easy Rider']],
+ ['Billy Joel\'s first big hit, released in 1973, was…','Piano Man',['Just the Way You Are','Uptown Girl','My Life']],
+ ['Which Stevie Wonder album came out in 1976?','Songs in the Key of Life',['Innervisions','Talking Book','Hotter than July']],
+ ['Michael Jackson first became famous with which family group?','The Jackson 5',['The Osmonds','The Commodores','The DeFranco Family']],
+ ['Dolly Parton wrote "Jolene" and which other song, both recorded in 1973?','I Will Always Love You',['9 to 5','Islands in the Stream','Coat of Many Colors']],
+ ['"Superstition" (1972) was a hit for…','Stevie Wonder',['Marvin Gaye','Curtis Mayfield','Sly and the Family Stone']],
+ ['Who recorded "Brown Eyed Girl" in 1967?','Van Morrison',['Tom Jones','Neil Diamond','Rod Stewart']],
+ ['"Light My Fire" (1967) was a number one hit for…','The Doors',['Jefferson Airplane','The Animals','Iron Butterfly']],
+ ['"Free Bird" (1973) is the closing anthem of which band?','Lynyrd Skynyrd',['Molly Hatchet','.38 Special','Wet Willie']],
+ ['Creedence Clearwater Revival first recorded which song in 1969, later a smash for Ike & Tina Turner?','Proud Mary',['Bad Moon Rising','Fortunate Son','Green River']],
+ ['Eric Clapton recorded "Layla" in 1970 with which band?','Derek and the Dominos',['Cream','Blind Faith','The Yardbirds']],
+ ['Which made-for-TV band got its own show in 1966?','The Monkees',['The Partridge Family','The Archies','The Banana Splits']],
+ ['"My Girl" (1965) was the first number one for…','The Temptations',['The Four Tops','The Miracles','The Spinners']],
+ ['Elton John\'s first big U.S. hit, in 1970, was…','Your Song',['Rocket Man','Bennie and the Jets','Daniel']],
+ ['In which year did The Beatles first appear on The Ed Sullivan Show?','1964',['1962','1963','1965']],
+ ['"Dream On" (1973) launched which band?','Aerosmith',['Kiss','Boston','Foreigner']],
+];
 
-/* ---------- sound ---------- */
-let AC=null,soundKind=ls.get('fa-garden-sound','box'),labelKind=ls.get('fa-garden-labels','solf');
-function ac(){if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(C)AC=new C()}if(AC&&AC.state==='suspended')AC.resume();return AC}
-function tone(note,dur,when){const a=ac();if(!a)return;const t=when||a.currentTime,f=FREQ[note],g=a.createGain(),out=a.createGain();out.gain.value=.22;g.connect(out);out.connect(a.destination);
-  if(soundKind==='box'){[[1,'sine',1],[2,'sine',.35],[3,'triangle',.12],[4.01,'sine',.06]].forEach(([m,type,v])=>{const o=a.createOscillator(),gg=a.createGain();o.type=type;o.frequency.value=f*m;gg.gain.setValueAtTime(0,t);gg.gain.linearRampToValueAtTime(v,t+.008);gg.gain.exponentialRampToValueAtTime(.0008,t+Math.max(.5,dur*1.4)+.6/m);o.connect(gg);gg.connect(g);o.start(t);o.stop(t+Math.max(.6,dur*1.4)+.7)})}
-  else if(soundKind==='chime'){[[1,.9],[2.76,.25],[5.4,.12]].forEach(([m,v])=>{const o=a.createOscillator(),gg=a.createGain();o.type='sine';o.frequency.value=f*m;gg.gain.setValueAtTime(0,t);gg.gain.linearRampToValueAtTime(v,t+.004);gg.gain.exponentialRampToValueAtTime(.0005,t+2.2/m+.4);o.connect(gg);gg.connect(g);o.start(t);o.stop(t+2.6)})}
-  else{const o=a.createOscillator(),v=a.createOscillator(),vg=a.createGain();o.type='triangle';o.frequency.value=f;v.frequency.value=5.2;vg.gain.value=f*.006;v.connect(vg);vg.connect(o.frequency);
-    const gg=a.createGain(),L=Math.max(.25,dur*.92);gg.gain.setValueAtTime(0,t);gg.gain.linearRampToValueAtTime(.8,t+.06);gg.gain.setValueAtTime(.8,t+L-.05);gg.gain.linearRampToValueAtTime(0,t+L);o.connect(gg);gg.connect(g);o.start(t);v.start(t);o.stop(t+L+.05);v.stop(t+L+.05)}}
-const SOUNDS=[['box','Music box'],['chime','Wind chimes'],['flute','Flute']];
-function soundLbl(){$('sound').textContent='Sound: '+SOUNDS.find(s=>s[0]===soundKind)[1]}
-$('sound').onclick=()=>{const i=SOUNDS.findIndex(s=>s[0]===soundKind);soundKind=SOUNDS[(i+1)%SOUNDS.length][0];ls.set('fa-garden-sound',soundKind);soundLbl();tone('C4',.6);tone('E4',.6,ac()&&ac().currentTime+.18);tone('G4',.8,ac()&&ac().currentTime+.36)};
-function lblText(n){return labelKind==='solf'?SOLF[n]:labelKind==='abc'?n.replace(/\d/,''):''}
-const LBL=[['solf','Do Re Mi'],['abc','C D E'],['none','none']];
-function labelsUI(){$('labels').textContent='Labels: '+LBL.find(l=>l[0]===labelKind)[1];document.querySelectorAll('.fl text').forEach((t,i)=>t.textContent=lblText(NOTES[i]))}
-$('labels').onclick=()=>{const i=LBL.findIndex(l=>l[0]===labelKind);labelKind=LBL[(i+1)%LBL.length][0];ls.set('fa-garden-labels',labelKind);labelsUI()};
+/* ---------- audio: a soft piano with bass and chords underneath ---------- */
+let AC=null,master=null;
+function newMaster(){master=AC.createGain();master.gain.value=.5;const comp=AC.createDynamicsCompressor();master.connect(comp);comp.connect(AC.destination)}
+function ac(){if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;AC=new C();newMaster()}if(AC.state==='suspended')AC.resume();return AC}
+const NI={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+function midi(n){const m=/^([A-G])(#|b)?(\d)$/.exec(n);return 12*(+m[3]+1)+NI[m[1]]+(m[2]==='#'?1:m[2]==='b'?-1:0)}
+const hz=m=>440*Math.pow(2,(m-69)/12);
+function piano(m,t,dur,vol){const a=AC,f=hz(m),g=a.createGain(),len=Math.min(2.2,Math.max(.35,dur*1.6));g.connect(master);
+  [[1,'triangle',.55],[2,'sine',.22],[3,'sine',.08],[4,'sine',.04]].forEach(([k,type,v])=>{const o=a.createOscillator(),gg=a.createGain();o.type=type;o.frequency.value=f*k;
+    gg.gain.setValueAtTime(0,t);gg.gain.linearRampToValueAtTime(v*vol,t+.006);gg.gain.exponentialRampToValueAtTime(.0005,t+len/k+.15);o.connect(gg);gg.connect(g);o.start(t);o.stop(t+len+.3)})}
+function bass(m,t,dur){const a=AC,o=a.createOscillator(),g=a.createGain();o.type='triangle';o.frequency.value=hz(m);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.32,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+Math.min(1.6,dur*1.1)+.1);o.connect(g);g.connect(master);o.start(t);o.stop(t+dur+.3)}
+// automatic harmony: every half bar, pick the chord in the key that holds the melody note
+function harmony(T,notes){const [tn,mode]=T.k.split(' '),tonic=NI[tn[0]]+(tn[1]==='#'?1:0),minor=mode==='m';
+  const CH=minor?[[0,3,7],[7,11,2],[5,8,0],[8,0,3],[3,7,10]]:[[0,4,7],[7,11,2],[5,9,0],[9,0,4],[2,5,9]];
+  const win=T.bpm>140?3:2,out=[];let beat=0,next=0,prev=CH[0];
+  notes.forEach(n=>{if(beat>=next-1e-6){const pc=((midi(n.n)-tonic)%12+12)%12,ch=CH.find(c=>c.includes(pc))||prev;out.push({at:beat,ch});prev=ch;next=beat+win}beat+=n.d});
+  return out.map((h,i)=>({at:h.at,len:(i+1<out.length?out[i+1].at:beat)-h.at,ch:h.ch.map(p=>(p+tonic)%12)}))}
+let stopT=null,playToken=0;
+function playTune(T,count,bpm,onEnd){const a=ac();if(!a){onEnd&&onEnd();return}stopTune();const tok=++playToken;
+  const notes=T.m.split(' ').map(s=>{const[n,d]=s.split(':');return{n,d:+d}}).slice(0,count),beat=60/(bpm||T.bpm),t0=a.currentTime+.12;
+  let t=t0;notes.forEach(n=>{piano(midi(n.n),t,n.d*beat,.55);t+=n.d*beat});
+  harmony(T,notes).forEach(h=>{const at=t0+h.at*beat,dur=h.len*beat,root=h.ch[0];bass(36+root+(root<4?12:0),at,dur);h.ch.forEach(p=>piano(48+p,at,dur,.16))});
+  $('eq')&&$('eq').classList.add('on');
+  stopT=setTimeout(()=>{if(tok!==playToken)return;$('eq')&&$('eq').classList.remove('on');onEnd&&onEnd()},(t-a.currentTime)*1000+300)}
+function stopTune(){playToken++;clearTimeout(stopT);if(master&&AC){const old=master;old.gain.setTargetAtTime(0,AC.currentTime,.03);setTimeout(()=>old.disconnect(),300);newMaster()}$('eq')&&$('eq').classList.remove('on')}
 
-/* ---------- draw the garden ---------- */
-const GW=1100,GH=520,BASE=452;
-function flowerSVG(i){const x=70+i*96,h=150+i*17,top=BASE-h,c=COLS[i],k=KIND[i];let head='';
-  if(k==='daisy'){for(let p=0;p<10;p++){const a=p*36;head+='<ellipse cx="0" cy="-19" rx="8" ry="17" fill="'+c+'" transform="rotate('+a+')"/>'}head+='<circle r="11" fill="#ffd34d" stroke="#e0a400" stroke-width="2"/>'}
-  else if(k==='tulip'){head='<path d="M-20-6C-22-30-12-38-10-38L0-24 10-38C12-38 22-30 20-6C16 12-16 12-20-6Z" fill="'+c+'"/><path d="M-8-6C-8-26 0-40 0-40S8-26 8-6Z" fill="#fff" opacity=".25"/>'}
-  else if(k==='poppy'){for(let p=0;p<5;p++){const a=p*72;head+='<circle cx="0" cy="-15" r="16" fill="'+c+'" transform="rotate('+a+')"/>'}head+='<circle r="9" fill="#2b2b2b"/><circle r="4" fill="#5a5a5a"/>'}
-  else{for(let p=0;p<14;p++){const a=p*25.7;head+='<ellipse cx="0" cy="-22" rx="6" ry="15" fill="'+c+'" transform="rotate('+a+')"/>'}head+='<circle r="15" fill="#6b3f1f"/><circle r="15" fill="none" stroke="#4a2a12" stroke-width="3" stroke-dasharray="2 3"/>'}
-  return '<g class="fl" data-i="'+i+'" role="button" tabindex="0" aria-label="'+NOTES[i]+' flower"><rect x="'+(x-46)+'" y="'+(top-60)+'" width="92" height="'+(h+80)+'" fill="transparent"/>'+
-    '<g class="sw" style="animation-delay:-'+(i*.37).toFixed(2)+'s"><path d="M'+x+' '+BASE+'C'+(x-6)+' '+(BASE-h*.4)+' '+(x+6)+' '+(BASE-h*.7)+' '+x+' '+top+'" stroke="#3d8b3d" stroke-width="6" fill="none"/>'+
-    '<path d="M'+x+' '+(BASE-h*.35)+'c-26-6-34-22-34-22 18-2 30 6 34 22Z" fill="#4fa44a"/><path d="M'+x+' '+(BASE-h*.55)+'c24-4 32-20 32-20-18-2-28 6-32 20Z" fill="#4fa44a"/>'+
-    '<g transform="translate('+x+' '+top+')"><circle class="glow" r="46" fill="'+c+'" filter="url(#blur)"/><g class="head">'+head+'</g></g></g>'+
-    '<text x="'+x+'" y="'+(BASE+44)+'" text-anchor="middle" font-family="Fredoka,Trebuchet MS,sans-serif" font-size="20" font-weight="700" fill="#4a2e1a">'+lblText(NOTES[i])+'</text></g>'}
-function gardenSVG(){let s='<svg viewBox="0 0 '+GW+' '+GH+'" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Pam\'s garden of singing flowers"><defs><filter id="blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="10"/></filter><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fd8f5"/><stop offset="1" stop-color="#e6f6ff"/></linearGradient></defs>';
-  s+='<rect width="'+GW+'" height="'+GH+'" fill="url(#sky)"/><circle cx="980" cy="70" r="42" fill="#ffe066"/><circle cx="980" cy="70" r="60" fill="#ffe066" opacity=".25"/>';
-  s+='<g fill="#fff" opacity=".9"><ellipse cx="180" cy="70" rx="60" ry="20"/><ellipse cx="220" cy="58" rx="40" ry="22"/><ellipse cx="620" cy="50" rx="50" ry="16"/><ellipse cx="655" cy="40" rx="32" ry="18"/></g>';
-  // picket fence
-  s+='<g fill="#fbf8f1" stroke="#d9d2c3" stroke-width="1.5">';for(let x=0;x<GW;x+=34)s+='<path d="M'+x+' 400V310l12-14 12 14V400Z"/>';s+='<rect x="0" y="330" width="'+GW+'" height="10"/><rect x="0" y="372" width="'+GW+'" height="10"/></g>';
-  s+='<rect x="0" y="400" width="'+GW+'" height="'+(GH-400)+'" fill="#6cbf5a"/>';
-  s+='<path d="M20 '+(BASE-6)+'Q550 '+(BASE-30)+' 1080 '+(BASE-6)+'L1080 '+(BASE+20)+'Q550 '+(BASE+8)+' 20 '+(BASE+20)+'Z" fill="#7a4a2a"/><path d="M20 '+(BASE+20)+'Q550 '+(BASE+8)+' 1080 '+(BASE+20)+'L1080 '+(BASE+64)+'Q550 '+(BASE+54)+' 20 '+(BASE+64)+'Z" fill="#e9c79d"/>';
-  // sign
-  s+='<g transform="translate(40 120)"><rect x="18" y="40" width="8" height="250" fill="#8a5a36"/><rect x="-6" y="0" width="176" height="54" rx="8" fill="#fbf3e2" stroke="#8a5a36" stroke-width="3"/><text x="82" y="35" text-anchor="middle" font-family="Fredoka,Trebuchet MS,sans-serif" font-size="24" font-weight="700" fill="#c2185b">Pam\'s Garden</text></g>';
-  // watering can
-  s+='<g transform="translate(990 380)"><path d="M0 0h46l-4 40H4Z" fill="#3a8fb7"/><path d="M46 8l26-18 4 4-26 22Z" fill="#3a8fb7"/><path d="M8 0C8-18 38-18 38 0" fill="none" stroke="#3a8fb7" stroke-width="5"/></g>';
-  for(let i=0;i<NOTES.length;i++)s+=flowerSVG(i);
-  s+='<g id="fx"></g></svg>';return s}
-$('garden').innerHTML=gardenSVG();
-const svg=$('garden').querySelector('svg'),fls=[...svg.querySelectorAll('.fl')],fx=$('fx');
+/* ---------- rounds ---------- */
+const CLIP=[6,12,11,10,9,8,7][now.getDay()];
+$('clipNote').textContent='Today\'s clips are '+CLIP+' notes long.';
+const dayNum=Math.floor((Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())-Date.UTC(2026,0,1))/864e5);
+function dailyRound(){const block=shuffled(TUNES.map(t=>t.id),'tunes-'+Math.floor(dayNum/3)),o=(dayNum%3)*6,tunes=block.slice(o,o+5);
+  const tv=shuffled(TRIV.map((_,i)=>i),'triv-'+Math.floor(dayNum*3/TRIV.length)),st=(dayNum*3)%TRIV.length,triv=tv.concat(tv).slice(st,st+3);
+  return{tunes,triv}}
+let me=ls.get('fa-me',null),R=null;
+$('who').innerHTML=PLAYERS.map(p=>'<button type="button" data-p="'+p+'" aria-pressed="'+(p===me)+'">'+p+'</button>').join('');
+$('who').onclick=e=>{const b=e.target.closest('button');if(!b||R)return;me=b.dataset.p;ls.set('fa-me',me);$('who').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));idle()};
+function dkey(){return 'fa-tune-'+TODAY+'-'+(me||'x')}
+function idle(){stopTune();R=null;const r=me&&ls.get(dkey(),null);$('dailyBtn').disabled=!!r;$('dailyBtn').textContent=r?'Done for today':'Today\'s round';$('practiceBtn').disabled=false;
+  if(r)return showEnd(r,true);
+  $('stage').innerHTML='<div class="qhead"><small>Name That Tune</small></div><div class="prompt">Ready when you are'+(me?', '+esc(me):'')+'.</div><p class="sub">Five pieces of real music and three questions about the \'60s and \'70s. Pick your name, then tap Today\'s round. Turn your sound up.</p><p class="sub">The playlist: Bach, Pachelbel, Vivaldi, Mozart, Beethoven, Rossini, Offenbach, Strauss, Bizet, Grieg, Rimsky-Korsakov, Scott Joplin and a couple of old favorites. Every piece is old enough to be public domain.</p>'}
+function start(daily){if(!me){$('who').animate([{transform:'scale(1)'},{transform:'scale(1.05)'},{transform:'scale(1)'}],{duration:400});return}
+  ac();const d=daily?dailyRound():{tunes:rshuf(TUNES.map(t=>t.id)).slice(0,5),triv:rshuf(TRIV.map((_,i)=>i)).slice(0,3)};
+  const qs=d.tunes.map(id=>({kind:'tune',id})).concat(d.triv.map(i=>({kind:'triv',i})));
+  R={daily,qs,i:0,score:0,right:0,marks:[],clip:daily?CLIP:9};$('dailyBtn').disabled=$('practiceBtn').disabled=true;$('stage').scrollIntoView({behavior:'smooth',block:'start'});ask()}
+function head(){return '<div class="qhead"><small>'+(R.daily?'Today\'s round':'Practice round')+' · '+(R.i+1)+' of '+R.qs.length+'</small><b>'+R.score+' points</b></div><div class="steps">'+R.qs.map((_,k)=>'<i class="'+(R.marks[k]===true?'y':R.marks[k]===false?'n':k===R.i?'c':'')+'"></i>').join('')+'</div>'}
+function ask(){const q=R.qs[R.i];if(q.kind==='tune')askTune(TB[q.id]);else askTriv(TRIV[q.i])}
+function opts(list){return '<div class="opts">'+list.map(o=>'<button type="button" data-v="'+esc(o)+'">'+esc(o)+'</button>').join('')+'</div>'}
+function wire(answer,cb){const box=$('stage').querySelector('.opts');box.onclick=e=>{const b=e.target.closest('button');if(!b||box.dataset.done)return;box.dataset.done=1;const ok=b.dataset.v===answer;b.classList.add(ok?'right':'wrong');if(!ok)box.querySelectorAll('button').forEach(x=>{if(x.dataset.v===answer)x.classList.add('right')});cb(ok)}}
+function askTune(T){const titles=rshuf([T.t].concat(rshuf(TUNES.filter(x=>x!==T)).slice(0,3).map(x=>x.t)));
+  $('stage').innerHTML=head()+'<div class="prompt">Name that tune</div><div class="player"><button type="button" id="replay">▶ Hear it again</button><div class="eq" id="eq"><i></i><i></i><i></i><i></i><i></i></div></div>'+opts(titles);
+  const t0=performance.now();playTune(T,R.clip);$('replay').onclick=()=>playTune(T,R.clip);
+  wire(T.t,ok=>{let pts=0;if(ok){pts=100+Math.max(0,Math.round(50*(1-(performance.now()-t0)/12000)));R.score+=pts;R.right++}
+    stopTune();setTimeout(()=>askComposer(T,ok,pts),900)})}
+function askComposer(T,okTitle,pts){const comps=rshuf([T.c].concat(rshuf(COMPOSERS.filter(c=>c!==T.c)).slice(0,3)));
+  $('stage').innerHTML=head()+'<div class="prompt">'+(okTitle?'Yes! +'+pts+'. ':'It was '+esc(T.t)+'. ')+'Who wrote it?</div><p class="sub">Bonus: 50 points</p>'+opts(comps);
+  wire(T.c,ok=>{if(ok)R.score+=50;setTimeout(()=>askEra(T,okTitle),700)})}
+function askEra(T,okTitle){const list=rshuf([ERAS[T.e]].concat(rshuf(ERAS.filter(e=>e!==ERAS[T.e])).slice(0,3)));
+  $('stage').innerHTML=head()+'<div class="prompt">What era is it from?</div><p class="sub">Bonus: 25 points</p>'+opts(list)+'<div class="fact" id="fact"></div><div class="player" style="margin-top:12px"><button type="button" id="nextBtn" class="go" hidden>Next</button><div class="eq" id="eq"><i></i><i></i><i></i><i></i><i></i></div></div>';
+  wire(ERAS[T.e],ok=>{if(ok)R.score+=25;R.marks[R.i]=okTitle;$('fact').innerHTML='<b>'+esc(T.t)+'</b> · '+esc(T.c)+(T.y?', '+T.y:'')+'<br>'+esc(T.f);$('fact').classList.add('on');
+    playTune(T,60,T.bpm);$('nextBtn').hidden=false;$('nextBtn').onclick=next})}
+function askTriv(Q){const list=rshuf([Q[1]].concat(Q[2]));
+  $('stage').innerHTML=head()+'<p class="lbl" style="margin-top:14px">\'60s &amp; \'70s bonus</p><div class="prompt" style="margin-top:2px">'+esc(Q[0])+'</div><p class="sub">100 points</p>'+opts(list)+'<div style="margin-top:12px"><button type="button" id="nextBtn" class="go" hidden>Next</button></div>';
+  wire(Q[1],ok=>{if(ok){R.score+=100;R.right++}R.marks[R.i]=ok;$('nextBtn').hidden=false;$('nextBtn').onclick=next})}
+function next(){stopTune();R.i++;if(R.i<R.qs.length)ask();else finish()}
+function finish(){const r={score:R.score,right:R.right,marks:R.marks},d=R.daily;R=null;if(d){ls.set(dkey(),r);send(r)}$('practiceBtn').disabled=false;$('dailyBtn').disabled=d||!!ls.get(dkey(),null);if(d)$('dailyBtn').textContent='Done for today';showEnd(r,d)}
+function verdict(n){return n>=8?'A perfect round. Somebody\'s been to the symphony.':n>=6?'Sharp ear! Your garden thanks you.':n>=4?'Not bad at all. Your bed got a little greener.':'Even Mozart had off days. Practice rounds are always open.'}
+function showEnd(r,daily){$('stage').innerHTML='<div class="qhead"><small>'+(daily?'Today\'s round':'Practice round')+'</small></div><div class="big" style="margin-top:14px">'+r.score+' points</div><div class="steps" style="margin:10px 0">'+(r.marks||[]).map(m=>'<i class="'+(m?'y':'n')+'"></i>').join('')+'</div><p style="margin:0">'+r.right+' of 8 right. '+verdict(r.right)+'</p>'+(daily?'<p class="note">'+r.right+' new seed'+(r.right===1?'':'s')+' went into your garden bed below. New music tomorrow, with shorter clips.</p>':'<p class="note">Practice rounds don\'t plant anything, but they sure help.</p>')}
+$('dailyBtn').onclick=()=>start(true);$('practiceBtn').onclick=()=>start(false);
 
-/* ---------- play a flower ---------- */
-const BUG=['#ff7aa8','#f2b632','#7a5ae0','#2fb3c7','#ff7a3d'];
-function flash(i,ms){const f=fls[i];f.classList.add('on');clearTimeout(f._t);f._t=setTimeout(()=>f.classList.remove('on'),ms||260)}
-function sparkle(i){const x=70+i*96,y=BASE-(150+i*17),g=document.createElementNS('http://www.w3.org/2000/svg','g'),c=BUG[Math.floor(Math.random()*BUG.length)],dx=(Math.random()*2-1)*60;
-  g.innerHTML='<g><path d="M0 0c-10-14-22-6-14 4 4 5 10 2 14-4Zm0 0c10-14 22-6 14 4-4 5-10 2-14-4Z" fill="'+c+'"/><animateTransform attributeName="transform" type="translate" from="'+x+' '+(y-20)+'" to="'+(x+dx)+' '+(y-140)+'" dur="1.4s" fill="freeze"/><animate attributeName="opacity" from="1" to="0" dur="1.4s" fill="freeze"/></g>';
-  fx.appendChild(g);setTimeout(()=>g.remove(),1500)}
-function hit(i,user){tone(NOTES[i],.5);flash(i);if(user){sparkle(i);onPlayerNote(i)}}
-svg.addEventListener('pointerdown',e=>{const f=e.target.closest('.fl');if(!f)return;e.preventDefault();hit(+f.dataset.i,true)});
-svg.addEventListener('keydown',e=>{const f=e.target.closest('.fl');if(f&&(e.key==='Enter'||e.key===' ')){e.preventDefault();hit(+f.dataset.i,true)}});
-const KEYS=['a','s','d','f','g','h','j','k','l',';',"'"];
-addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey||e.repeat||/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;const i=KEYS.indexOf(e.key.toLowerCase());if(i>=0){e.preventDefault();hit(i,true)}});
-
-/* ---------- play a melody through the flowers ---------- */
-let playing=null;
-function playNotes(notes,bpm,onDone){stopPlaying();const a=ac(),beat=60/(bpm||100);if(!a){onDone&&onDone();return}let t=a.currentTime+.15;const timers=[];
-  notes.forEach(n=>{const i=NOTES.indexOf(n.n),d=n.d*beat;tone(n.n,d,t);timers.push(setTimeout(()=>flash(i,Math.max(180,d*900)),(t-a.currentTime)*1000));t+=d});
-  timers.push(setTimeout(()=>{playing=null;onDone&&onDone()},(t-a.currentTime)*1000+250));playing={timers}}
-function stopPlaying(){if(playing){playing.timers.forEach(clearTimeout);playing=null}}
-
-/* ---------- modes ---------- */
-let mode='free',E=null,T=null;
-function banner(small,text,hearts){$('banner').classList.toggle('on',!!text);$('bSmall').textContent=small||'';$('bText').textContent=text||'';$('hearts').textContent=hearts==null?'':'💧'.repeat(hearts)}
-function setMode(m){mode=m;stopPlaying();E=null;T=null;banner();document.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));
-  ({free:panelFree,echo:panelEcho,tune:panelTune})[m]()}
-document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
-function songBtns(id,cur){return '<div class="songs" id="'+id+'">'+SONGS.map(s=>'<button type="button" data-s="'+s.id+'" aria-pressed="'+(s.id===cur)+'">'+s.title+'<small>'+s.when+'</small></button>').join('')+'</div>'}
-
-// free play
-let freeSong=ls.get('fa-garden-song','twinkle');
-function panelFree(){$('panel').innerHTML='<h3 style="font-size:22px">Play the garden</h3><p style="margin:6px 0 0">Tap any flower to hear it sing. Want to hear how a song goes? Pick one and the garden will play it for you, then try it yourself.</p>'+songBtns('freeSongs',freeSong)+'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="go" id="listen">Play it for me</button><button type="button" id="slow">Play it slowly</button></div>';
-  $('freeSongs').onclick=e=>{const b=e.target.closest('button');if(!b)return;freeSong=b.dataset.s;ls.set('fa-garden-song',freeSong);$('freeSongs').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))};
-  $('listen').onclick=()=>{banner('Now playing',SBY[freeSong].title);playNotes(SBY[freeSong].notes,104,()=>banner())};
-  $('slow').onclick=()=>{banner('Nice and slow',SBY[freeSong].title);playNotes(SBY[freeSong].notes,62,()=>banner())}}
-
-// echo garden: listen, then play it back; each round adds more of the song
-let echoSong=ls.get('fa-garden-echo','mary');
-function panelEcho(){const best=ls.get('fa-garden-best',{});
-  $('panel').innerHTML='<h3 style="font-size:22px">Echo garden</h3><p style="margin:6px 0 0">The garden sings the start of a song. Tap the same flowers back in order. Get it right and the garden sings a little more. You have three drops of water, so a few mistakes are fine.</p>'+songBtns('echoSongs',echoSong)+
-  '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center"><button type="button" class="go" id="echoGo">Start</button><button type="button" id="again" disabled>Sing it again</button><span class="note" id="echoBest" style="margin:0"></span></div><div id="echoMsg" style="margin-top:10px"></div>';
-  const showBest=()=>{const b=best[echoSong];$('echoBest').textContent=b?(b.done?'You finished this one! ':'Your best: ')+b.n+' notes':''};showBest();
-  $('echoSongs').onclick=e=>{const b=e.target.closest('button');if(!b||E)return;echoSong=b.dataset.s;ls.set('fa-garden-echo',echoSong);$('echoSongs').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));showBest()};
-  $('echoGo').onclick=()=>{const s=SBY[echoSong];E={s,len:Math.min(4,s.notes.length),pos:0,drops:3,listening:false};$('echoGo').disabled=true;$('again').disabled=false;echoRound()};
-  $('again').onclick=()=>{if(E&&!E.listening){E.pos=0;echoRound(true)}}}
-function echoRound(replay){const s=E.s;E.listening=true;E.pos=0;banner(s.title,replay?'Listen again…':'Listen…',E.drops);
-  playNotes(s.notes.slice(0,E.len),96,()=>{if(!E)return;E.listening=false;banner(s.title,'Your turn! '+E.len+' notes',E.drops)})}
-function onPlayerNote(i){
-  if(mode==='echo'&&E&&!E.listening){const want=NOTES.indexOf(E.s.notes[E.pos].n);
-    if(i===want){E.pos++;if(E.pos>=E.len){
-        const best=ls.get('fa-garden-best',{}),prev=best[E.s.id]||{n:0};
-        if(E.len>=E.s.notes.length){best[E.s.id]={n:E.len,done:true};ls.set('fa-garden-best',best);E.listening=true;banner(E.s.title,'You sang the whole song!',E.drops);
-          for(let k=0;k<11;k++)setTimeout(()=>sparkle(k),k*90);setTimeout(()=>playNotes(E?E.s.notes:[],110,()=>{E=null;panelEcho()}),900);return}
-        if(E.len>prev.n){best[E.s.id]={n:E.len,done:false};ls.set('fa-garden-best',best)}
-        E.listening=true;banner(E.s.title,['Lovely!','Beautiful!','Pam would be proud.','Right on pitch!','Bravo!'][Math.floor(Math.random()*5)],E.drops);
-        E.len=Math.min(E.s.notes.length,E.len+3);setTimeout(()=>E&&echoRound(),900)}}
-    else{E.drops--;flash(want,700);fls[want].classList.add('hint');setTimeout(()=>fls[want].classList.remove('hint'),800);
-      if(E.drops<=0){const n=E.len-4<0?0:E.len-3;banner(E.s.title,'Out of water! You made it '+Math.max(0,E.len-3)+' notes in.',0);E=null;setTimeout(panelEcho,2200);return}
-      banner(E.s.title,'Oops! That one was '+SOLF[E.s.notes[E.pos].n]+'. Listen again.',E.drops);E.listening=true;setTimeout(()=>E&&echoRound(true),1300)}}}
-
-// name that tune
-function panelTune(){const best=ls.get('fa-garden-tune',0);
-  $('panel').innerHTML='<h3 style="font-size:22px">Name that tune</h3><p style="margin:6px 0 0">The garden plays the start of a song. Pick the right title before the music stops for bonus points. Five songs a round.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center"><button type="button" class="go" id="tuneGo">Start a round</button><span class="note" style="margin:0">'+(best?'Your best: '+best+' points':'')+'</span></div><div id="tuneBox" style="margin-top:12px"></div>'
-  ;$('tuneGo').onclick=()=>{const pool=SONGS.slice().sort(()=>Math.random()-.5).slice(0,5);T={pool,i:0,score:0,right:0};$('tuneGo').disabled=true;tuneAsk()}}
-function tuneAsk(){const s=T.pool[T.i],others=SONGS.filter(x=>x!==s).sort(()=>Math.random()-.5).slice(0,3),opts=[s,...others].sort(()=>Math.random()-.5);
-  T.t0=performance.now();T.locked=false;banner('Song '+(T.i+1)+' of 5 · '+T.score+' points','What song is this?');
-  $('tuneBox').innerHTML='<div class="choices">'+opts.map(o=>'<button type="button" data-s="'+o.id+'">'+o.title+'</button>').join('')+'</div><button type="button" id="hear" style="margin-top:8px">Hear it again</button>';
-  const clip=s.notes.slice(0,Math.min(s.notes.length,9));playNotes(clip,100,()=>{T&&(T.done=performance.now())});
-  $('hear').onclick=()=>playNotes(clip,100);
-  $('tuneBox').querySelector('.choices').onclick=e=>{const b=e.target.closest('button');if(!b||!T||T.locked)return;T.locked=true;stopPlaying();
-    const ok=b.dataset.s===s.id,sec=(performance.now()-T.t0)/1000;
-    if(ok){const pts=100+Math.max(0,Math.round(60*(1-sec/8)));T.score+=pts;T.right++;b.classList.add('right');banner('Song '+(T.i+1)+' of 5 · '+T.score+' points','Yes! +'+pts)}
-    else{b.classList.add('wrong');$('tuneBox').querySelector('[data-s="'+s.id+'"]').classList.add('right');banner('Song '+(T.i+1)+' of 5 · '+T.score+' points','It was '+s.title+'.')}
-    playNotes(s.notes.slice(0,Math.min(s.notes.length,14)),112);
-    setTimeout(()=>{if(!T)return;stopPlaying();T.i++;if(T.i<5)tuneAsk();else tuneEnd()},ok?2600:3400)}}
-function tuneEnd(){const best=ls.get('fa-garden-tune',0),nb=T.score>best;if(nb)ls.set('fa-garden-tune',T.score);
-  banner('Round over',T.right+' of 5 right');for(let k=0;k<11;k++)setTimeout(()=>sparkle(k),k*80);
-  $('tuneBox').innerHTML='<div class="big">'+T.score+' points</div><p style="margin:4px 0 0">'+(T.right===5?'A perfect ear. Mrs. Pam gives you a gold star.':T.right>=3?'Nice listening! Try another round.':'Every musician starts somewhere. Play the garden to learn them.')+(nb?' That\'s a new best!':'')+'</p>';
-  T=null;$('tuneGo').disabled=false;setTimeout(()=>banner(),2500)}
-
-soundLbl();labelsUI();setMode('free');
+/* ---------- the family garden: your bed is your scoreboard ---------- */
+const PCOL={Cindy:'#ff8a1f',Steve:'#3a7bd5',Pam:'#d7263d',Paul:'#b3a369',Shannon:'#1fa37a',Katie:'#9b3fd6',Patrick:'#2f4bb0',Parker:'#3fae5a',Theo:'#f2b632',Evelyn:'#ff7aa8',Gil:'#cfd8dc'};
+let ALL={};
+const month=now.getMonth(),SEASON=month<=1||month===11?'winter':month<=4?'spring':month<=7?'summer':'fall';
+$('season').textContent={winter:'Winter garden. Snow on the beds, but things still grow in here.',spring:'Spring garden. Everything\'s waking up.',summer:'Summer garden. Full bloom.',fall:'Fall garden. Pumpkin season.'}[SEASON];
+function stats(p){const days=Object.keys(ALL).filter(id=>id.endsWith('_'+p)).map(id=>id.slice(0,10)).sort();const seeds=days.reduce((s,d)=>s+(ALL[d+'_'+p].right||0),0);
+  let streak=0;const dd=new Date(now);if(!days.includes(TODAY))dd.setDate(dd.getDate()-1);while(days.includes(dstr(dd))){streak++;dd.setDate(dd.getDate()-1)}
+  const last=days[days.length-1],gap=last?Math.round((Date.parse(TODAY)-Date.parse(last))/864e5):99;return{days:days.length,seeds,streak,wilt:!!last&&gap>=3}}
+function plant(x,base,stage,kind,col,wilt){const droop=wilt?14:0,c=wilt?'#8a8f72':col,stem=wilt?'#7c7a4a':'#3d8b3d';
+  if(stage===0)return '<path d="M'+x+' '+base+'q-1-8 0-12" stroke="'+stem+'" stroke-width="3" fill="none"/><ellipse cx="'+(x-4)+'" cy="'+(base-12)+'" rx="5" ry="3" fill="#6fbf5a"/><ellipse cx="'+(x+4)+'" cy="'+(base-13)+'" rx="5" ry="3" fill="#6fbf5a"/>';
+  const h=kind==='sun'?60:kind==='tall'?44:30,top=base-h,hx=x+droop,hy=top+droop*.6;
+  let s='<path d="M'+x+' '+base+'Q'+(x+droop*.4)+' '+(base-h*.6)+' '+hx+' '+hy+'" stroke="'+stem+'" stroke-width="3" fill="none"/><ellipse cx="'+(x-6)+'" cy="'+(base-h*.35)+'" rx="7" ry="3" fill="'+(wilt?'#9a9a62':'#4fa44a')+'" transform="rotate(-25 '+(x-6)+' '+(base-h*.35)+')"/>';
+  if(stage===1)return s+'<circle cx="'+hx+'" cy="'+hy+'" r="4" fill="'+c+'" opacity=".8"/>';
+  if(kind==='sun'){for(let k=0;k<10;k++)s+='<ellipse cx="'+hx+'" cy="'+(hy-9)+'" rx="3.5" ry="8" fill="'+(wilt?'#b8a85a':'#ffc93b')+'" transform="rotate('+(k*36)+' '+hx+' '+hy+')"/>';return s+'<circle cx="'+hx+'" cy="'+hy+'" r="6" fill="#6b3f1f"/>'}
+  for(let k=0;k<5;k++)s+='<circle cx="'+(hx+7*Math.cos(k*1.2566)).toFixed(1)+'" cy="'+(hy+7*Math.sin(k*1.2566)).toFixed(1)+'" r="5.5" fill="'+c+'"/>';
+  return s+'<circle cx="'+hx+'" cy="'+hy+'" r="3.5" fill="#ffd34d"/>'}
+function bedSVG(p,st){const W=240,H=120,base=96,FL=['#ff6fae','#e8455a','#ff7a3d','#c25ad6','#4a8be0','#fff'];let s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+p+'\'s garden bed, '+st.seeds+' plantings">';
+  s+='<rect x="4" y="'+(base-4)+'" width="'+(W-8)+'" height="26" rx="6" fill="#7a4a2a"/><rect x="4" y="'+(base+14)+'" width="'+(W-8)+'" height="8" rx="3" fill="#8a5a36"/>';
+  const n=Math.min(14,st.seeds);
+  for(let i=0;i<n;i++){const x=16+i*(W-32)/13,stage=st.days<2?0:(st.streak>=3||st.seeds-i>6)?2:1,kind=(st.seeds>=30&&i%4===1)?'sun':(i%2?'tall':'short');s+=plant(x,base,stage,kind,FL[(i+p.length)%FL.length],st.wilt)}
+  if(st.seeds>=40)s+='<g transform="translate(205 '+(base-8)+')"><ellipse rx="14" ry="10" fill="#f08c00"/><path d="M-6-8v14M0-10v18M6-8v14" stroke="#c46a00" stroke-width="1.5"/><path d="M0-10q2-6 6-6" stroke="#3d8b3d" stroke-width="3" fill="none"/></g>';
+  if(SEASON==='winter')for(let k=0;k<10;k++)s+='<circle cx="'+(10+k*23)+'" cy="'+(base-1+(k%2)*3)+'" r="2.2" fill="#fff" opacity=".85"/>';
+  if(!n)s+='<text x="'+(W/2)+'" y="'+(base-26)+'" text-anchor="middle" font-family="Fredoka,Trebuchet MS,sans-serif" font-size="13" fill="#b8cbc3">Nothing planted yet</text>';
+  return s+'</svg>'}
+function renderBeds(){$('beds').innerHTML=PLAYERS.map(p=>{const st=stats(p);
+  const line=!st.days?'Play a round to plant your first seeds.':st.wilt?'Wilting! It hasn\'t been watered in a few days.':st.streak>=3?st.streak+'-day streak. Blooming!':st.days+' day'+(st.days>1?'s':'')+' played.';
+  return '<div class="bed"><h4><span style="color:'+PCOL[p]+';font:600 17px Fredoka,sans-serif">'+p+'</span><span>'+st.seeds+' planted</span></h4>'+bedSVG(p,st)+'<p>'+line+'</p></div>'}).join('')}
+function renderBoard(){const rows=PLAYERS.filter(p=>ALL[TODAY+'_'+p]).sort((a,b)=>ALL[TODAY+'_'+b].score-ALL[TODAY+'_'+a].score);
+  $('tb').innerHTML=rows.length?rows.map(p=>'<tr><td>'+p+'</td><td class="n" style="color:var(--ink)">'+ALL[TODAY+'_'+p].right+'/8</td><td class="n">'+ALL[TODAY+'_'+p].score+'</td></tr>').join(''):'<tr><td colspan="3" class="note">Nobody has played today yet.</td></tr>'}
+try{Object.keys(localStorage).forEach(k=>{const m=/^fa-tune-(\d{4}-\d{2}-\d{2})-(\w+)$/.exec(k);if(m&&PLAYERS.includes(m[2])){const v=ls.get(k,null);if(v)ALL[m[1]+'_'+m[2]]={score:v.score,right:v.right}}})}catch(e){}
+let post=null;
+function send(r){ALL[TODAY+'_'+me]={score:r.score,right:r.right};renderBeds();renderBoard();if(post)post(TODAY+'_'+me,{score:r.score,right:r.right,at:Date.now()}).catch(()=>{$('boardNote').textContent='The family board isn\'t taking scores yet. Yours is saved on this device.'})}
+renderBeds();renderBoard();idle();
+(async()=>{try{const V='10.12.2',A=await import('https://www.gstatic.com/firebasejs/'+V+'/firebase-app.js'),F=await import('https://www.gstatic.com/firebasejs/'+V+'/firebase-firestore.js');
+  const DB=F.getFirestore(A.initializeApp(FB_CFG));post=(id,d)=>F.setDoc(F.doc(DB,'tunes',id),d);
+  F.onSnapshot(F.collection(DB,'tunes'),s=>{s.docs.forEach(x=>{const v=x.data(),p=x.id.slice(11);if(PLAYERS.includes(p)&&typeof v.score==='number')ALL[x.id]={score:v.score,right:v.right}});renderBeds();renderBoard()},()=>{$('boardNote').textContent='The family board isn\'t open yet. Your scores are saved on this device.'})}
+  catch(e){$('boardNote').textContent='The family board couldn\'t load. Your scores are saved on this device.'}})();
 }
 </script>
 </body>
