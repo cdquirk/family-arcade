@@ -170,8 +170,8 @@ const LOOKS={
  Steve:{hair:'#bdb8ae',style:'wavy',horn:'guitar'},
  Pam:{hair:'#c2a670',style:'long',streak:'#d8cdb8',notes:true},
  Paul:{hair:'#eeede8',style:'short',glasses:'#4a4a4a',beard:'#f1f0ec'},
- Shannon:{hair:'#e6c37a',style:'shoulder',glasses:'#6b4a3a'},
- Katie:{hair:'#dcbc7e',style:'shoulder'},
+ Shannon:{hair:'#e6c37a',style:'shoulder',glasses:'#6b4a3a',horn:'handbell',left:'book'},
+ Katie:{hair:'#dcbc7e',style:'shoulder',horn:'mic',left:'dumbbell'},
  Gil:{hair:'#2e2a28',style:'short',glasses:'#1f1f1f',beard:'#5c5652',horn:'guitar'},
  Patrick:{hair:'#4a3426',style:'short',horn:'controller'},
  Parker:{hair:'#6b4a30',style:'wavy',glasses:'#2a2a2a',horn:'baritone'},
@@ -268,7 +268,11 @@ function drawPerson(x,gy,name,face,shirt,t,moving){
   else if(L.horn==='guitar'){g.strokeStyle='#5a3a22';g.lineWidth=3;g.beginPath();g.moveTo(16,-36);g.lineTo(34,-58);g.stroke();box(32,-62,5,6,'#3a2414');
     el(10,-33,9,8,'#c27a3a');el(17,-39,7,6,'#c27a3a');el(12,-35,3,3,'#3a2414');g.strokeStyle='#efe6d0';g.lineWidth=.6;g.beginPath();g.moveTo(6,-31);g.lineTo(34,-58);g.stroke()}
   else if(L.horn==='controller'){g.fillStyle='#2b2f36';rr(8,-38,18,10,4);g.fill();el(10,-31,4,4,'#2b2f36');el(24,-31,4,4,'#2b2f36');el(21,-35,1.4,1.4,'#e8455a');el(23.5,-33,1.4,1.4,'#3fae5a');box(11,-34,4,1.4,'#9aa');box(12.3,-35.3,1.4,4,'#9aa')}
+  else if(L.horn==='mic'){g.strokeStyle='#2b2f36';g.lineWidth=2.6;g.beginPath();g.moveTo(12,-31);g.lineTo(17,-43);g.stroke();el(18,-46,4,4,'#9aa3ad');el(17,-47,1.6,1.6,'#d7dde3')}
+  else if(L.horn==='handbell'){box(11,-44,2.6,12,'#4a2c1a');g.beginPath();g.moveTo(7,-46);g.quadraticCurveTo(12,-60,17,-46);g.lineTo(19,-43);g.lineTo(5,-43);g.closePath();g.fillStyle='#e0b040';g.fill();el(12,-42,2,2,'#9a7020');el(10,-53,1.4,2.4,'#f7dd8a')}
   else if(L.horn==='baritone'){g.fillStyle='#e0b040';rr(10,-44,8,16,4);g.fill();el(19,-46,7,7,'#f0c858');el(19,-46,4,4,'#c9962a');box(9,-38,4,2,'#9a7020');box(9,-34,4,2,'#9a7020')}
+  if(L.left==='dumbbell'){box(-13.3,-42,2.6,22,'#5b6068');box(-18,-45,11,4.5,'#3a3f46');box(-18,-22,11,4.5,'#3a3f46');el(-12,-31,3.2,3.2,'#f2cdb0')}
+  else if(L.left==='book'){g.fillStyle='#7b2cbf';rr(-22,-40,13,16,2);g.fill();box(-20,-38,10,12,'#f6f1e8');box(-15.6,-40,1.2,16,'#5a1f8f')}
   box(-3,-60,6,6,skin);el(1,-71,12,13,skin);el(-10,-70,2.6,3.4,skin);
   g.fillStyle=h;
   if(L.style==='spiky'){el(0,-80,12,6,h);for(let i=-9;i<=9;i+=4.5)tri(i-3,-81,i,-89,i+3,-81,h)}
