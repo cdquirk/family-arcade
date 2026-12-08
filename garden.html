@@ -73,6 +73,7 @@ td.n{text-align:right;font:600 16px Fredoka,sans-serif;color:var(--gold);white-s
   <div style="display:grid;gap:14px">
     <div class="card"><p class="lbl">Who's playing?</p><div class="chips" id="who"></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button type="button" class="go" id="dailyBtn">Today's round</button><button type="button" id="practiceBtn">Practice round</button></div>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px"><button type="button" id="soundBtn">🔊 Sound check</button><span class="note" style="margin:0">Hear a chord? You're all set.</span></div><p class="note" id="soundMsg" hidden style="color:#ffb3c1"></p>
       <p class="note" id="clipNote"></p></div>
     <div class="card"><h3 style="font-size:22px;margin-bottom:8px">Today's family board</h3>
       <table><thead><tr><th>Player</th><th style="text-align:right">Right</th><th style="text-align:right">Points</th></tr></thead><tbody id="tb"></tbody></table>
@@ -172,8 +173,16 @@ const TRIV=[
 
 /* ---------- audio: a soft piano with bass and chords underneath ---------- */
 let AC=null,master=null;
-function newMaster(){master=AC.createGain();master.gain.value=.5;const comp=AC.createDynamicsCompressor();master.connect(comp);comp.connect(AC.destination)}
-function ac(){if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;AC=new C();newMaster()}if(AC.state==='suspended')AC.resume();return AC}
+function newMaster(){master=AC.createGain();master.gain.value=.8;const comp=AC.createDynamicsCompressor();master.connect(comp);comp.connect(AC.destination)}
+function ac(){if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;AC=new C();newMaster();
+    // a silent blip unlocks sound on Safari and iPhone
+    try{const b=AC.createBuffer(1,1,22050),src=AC.createBufferSource();src.buffer=b;src.connect(AC.destination);src.start(0)}catch(e){}}
+  if(AC.state!=='running')AC.resume();return AC}
+['pointerdown','keydown','touchend'].forEach(t=>addEventListener(t,()=>{if(AC&&AC.state!=='running')AC.resume()},{passive:true}));
+function soundCheck(){const a=ac();if(!a){alertBox('This browser can\'t play sound. Try Chrome, Safari or Edge.');return}
+  setTimeout(()=>{if(a.state!=='running')alertBox('Your browser is holding the sound back. Tap anywhere on the page, then tap Sound check again.');},500);
+  const t=a.currentTime+.08;[60,64,67,72].forEach((m,i)=>piano(m,t+i*.18,.5,.6))}
+function alertBox(msg){const el=$('soundMsg');if(el){el.textContent=msg;el.hidden=false}}
 const NI={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
 function midi(n){const m=/^([A-G])(#|b)?(\d)$/.exec(n);return 12*(+m[3]+1)+NI[m[1]]+(m[2]==='#'?1:m[2]==='b'?-1:0)}
 const hz=m=>440*Math.pow(2,(m-69)/12);
@@ -237,6 +246,7 @@ function next(){stopTune();R.i++;if(R.i<R.qs.length)ask();else finish()}
 function finish(){const r={score:R.score,right:R.right,marks:R.marks},d=R.daily;R=null;if(d){ls.set(dkey(),r);send(r)}$('practiceBtn').disabled=false;$('dailyBtn').disabled=d||!!ls.get(dkey(),null);if(d)$('dailyBtn').textContent='Done for today';showEnd(r,d)}
 function verdict(n){return n>=8?'A perfect round. Somebody\'s been to the symphony.':n>=6?'Sharp ear! Your garden thanks you.':n>=4?'Not bad at all. Your bed got a little greener.':'Even Mozart had off days. Practice rounds are always open.'}
 function showEnd(r,daily){$('stage').innerHTML='<div class="qhead"><small>'+(daily?'Today\'s round':'Practice round')+'</small></div><div class="big" style="margin-top:14px">'+r.score+' points</div><div class="steps" style="margin:10px 0">'+(r.marks||[]).map(m=>'<i class="'+(m?'y':'n')+'"></i>').join('')+'</div><p style="margin:0">'+r.right+' of 8 right. '+verdict(r.right)+'</p>'+(daily?'<p class="note">'+r.right+' new seed'+(r.right===1?'':'s')+' went into your garden bed below. New music tomorrow, with shorter clips.</p>':'<p class="note">Practice rounds don\'t plant anything, but they sure help.</p>')}
+$('soundBtn').onclick=soundCheck;
 $('dailyBtn').onclick=()=>start(true);$('practiceBtn').onclick=()=>start(false);
 
 /* ---------- the family garden: your bed is your scoreboard ---------- */
