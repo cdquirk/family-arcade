@@ -177,42 +177,40 @@ const TRIV=[
 const SR=22050,NI={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
 function midi(n){const m=/^([A-G])(#|b)?(\d)$/.exec(n);return 12*(+m[3]+1)+NI[m[1]]+(m[2]==='#'?1:m[2]==='b'?-1:0)}
 const hz=m=>440*Math.pow(2,(m-69)/12);
-function piano(a,out,m,t,dur,vol){const f=hz(m),g=a.createGain(),len=Math.min(2.2,Math.max(.35,dur*1.6));g.connect(out);
-  [[1,'triangle',.55],[2,'sine',.22],[3,'sine',.08],[4,'sine',.04]].forEach(([k,type,v])=>{const o=a.createOscillator(),gg=a.createGain();o.type=type;o.frequency.value=f*k;
-    gg.gain.setValueAtTime(0,t);gg.gain.linearRampToValueAtTime(v*vol,t+.006);gg.gain.exponentialRampToValueAtTime(.0005,t+len/k+.15);o.connect(gg);gg.connect(g);o.start(t);o.stop(t+len+.3)})}
-function bass(a,out,m,t,dur){const o=a.createOscillator(),g=a.createGain();o.type='triangle';o.frequency.value=hz(m);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.32,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+Math.min(1.6,dur*1.1)+.1);o.connect(g);g.connect(out);o.start(t);o.stop(t+dur+.3)}
+// The music is built right here in plain JavaScript (no Web Audio), then played as a WAV file.
+const TRI=x=>2/Math.PI*Math.asin(Math.sin(x));
+function addTone(buf,m,t,dur,vol,kind){const f=hz(m),start=Math.floor(t*SR),len=kind==='bass'?Math.min(1.6,dur*1.1)+.1:Math.min(2.2,Math.max(.35,dur*1.6)),n=Math.min(buf.length-start,Math.floor((len+.3)*SR)),w=2*Math.PI*f/SR;
+  const parts=kind==='bass'?[[1,1,.32]]:[[1,1,.55],[2,0,.22],[3,0,.08],[4,0,.04]];
+  for(const[k,tri,v]of parts){const tau=(len/k+.15)/6.9,amp=v*(kind==='bass'?1:vol);for(let i=0;i<n;i++){const tt=i/SR,env=tt<.006?tt/.006:Math.exp(-(tt-.006)/tau),ph=w*k*i;buf[start+i]+=amp*env*(tri?TRI(ph):Math.sin(ph))}}}
 // automatic harmony: every half bar, pick the chord in the key that holds the melody note
 function harmony(T,notes){const [tn,mode]=T.k.split(' '),tonic=NI[tn[0]]+(tn[1]==='#'?1:0),minor=mode==='m';
   const CH=minor?[[0,3,7],[7,11,2],[5,8,0],[8,0,3],[3,7,10]]:[[0,4,7],[7,11,2],[5,9,0],[9,0,4],[2,5,9]];
   const win=T.bpm>140?3:2,out=[];let beat=0,next=0,prev=CH[0];
   notes.forEach(n=>{if(beat>=next-1e-6){const pc=((midi(n.n)-tonic)%12+12)%12,ch=CH.find(c=>c.includes(pc))||prev;out.push({at:beat,ch});prev=ch;next=beat+win}beat+=n.d});
   return out.map((h,i)=>({at:h.at,len:(i+1<out.length?out[i+1].at:beat)-h.at,ch:h.ch.map(p=>(p+tonic)%12)}))}
-function wav(buf){const d=buf.getChannelData(0),n=d.length,b=new ArrayBuffer(44+n*2),v=new DataView(b);let p=0;const S=s=>{for(const c of s)v.setUint8(p++,c.charCodeAt(0))},U32=x=>{v.setUint32(p,x,true);p+=4},U16=x=>{v.setUint16(p,x,true);p+=2};
+function wav(d){const n=d.length,b=new ArrayBuffer(44+n*2),v=new DataView(b);let p=0;const S=s=>{for(let i=0;i<s.length;i++)v.setUint8(p++,s.charCodeAt(i))},U32=x=>{v.setUint32(p,x,true);p+=4},U16=x=>{v.setUint16(p,x,true);p+=2};
   S('RIFF');U32(36+n*2);S('WAVE');S('fmt ');U32(16);U16(1);U16(1);U32(SR);U32(SR*2);U16(2);U16(16);S('data');U32(n*2);
-  let peak=0;for(let i=0;i<n;i++)peak=Math.max(peak,Math.abs(d[i]));const k=peak>0?.9/peak:1;
-  for(let i=0;i<n;i++){const x=Math.max(-1,Math.min(1,d[i]*k));v.setInt16(p,x*32767,true);p+=2}return URL.createObjectURL(new Blob([b],{type:'audio/wav'}))}
+  let peak=0;for(let i=0;i<n;i++){const a=Math.abs(d[i]);if(a>peak)peak=a}const k=peak>0?.85/peak:1;
+  for(let i=0;i<n;i++){let x=d[i]*k;x=x>1?1:x<-1?-1:x;v.setInt16(p,x*32767,true);p+=2}return URL.createObjectURL(new Blob([b],{type:'audio/wav'}))}
 const CLIPS={};
 function clip(T,count,bpm){const key=T.id+'|'+count+'|'+(bpm||T.bpm);if(CLIPS[key])return CLIPS[key];
-  return CLIPS[key]=new Promise((res,rej)=>{try{const O=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(!O)return rej(new Error('no audio'));
-    const notes=T.m.split(' ').map(s=>{const[n,d]=s.split(':');return{n,d:+d}}).slice(0,count),beat=60/(bpm||T.bpm),total=notes.reduce((s,n)=>s+n.d,0)*beat+2.4;
-    const a=new O(1,Math.ceil(SR*total),SR),out=a.createGain();out.gain.value=.8;out.connect(a.destination);
-    let t=.05;notes.forEach(n=>{piano(a,out,midi(n.n),t,n.d*beat,.55);t+=n.d*beat});
-    harmony(T,notes).forEach(h=>{const at=.05+h.at*beat,dur=h.len*beat,root=h.ch[0];bass(a,out,36+root+(root<4?12:0),at,dur);h.ch.forEach(p=>piano(a,out,48+p,at,dur,.16))});
-    let done=false;const fin=b=>{if(!done){done=true;res(wav(b))}};a.oncomplete=e=>fin(e.renderedBuffer);const pr=a.startRendering();if(pr&&pr.then)pr.then(fin,rej)}catch(e){rej(e)}})}
+  const notes=T.m.split(' ').map(s=>{const[n,d]=s.split(':');return{n,d:+d}}).slice(0,count),beat=60/(bpm||T.bpm),total=notes.reduce((s,n)=>s+n.d,0)*beat+2.4,buf=new Float32Array(Math.ceil(SR*total));
+  let t=.05;notes.forEach(n=>{addTone(buf,midi(n.n),t,n.d*beat,.55);t+=n.d*beat});
+  harmony(T,notes).forEach(h=>{const at=.05+h.at*beat,dur=h.len*beat,root=h.ch[0];addTone(buf,36+root+(root<4?12:0),at,dur,1,'bass');h.ch.forEach(p=>addTone(buf,48+p,at,dur,.16))});
+  return CLIPS[key]=wav(buf)}
 const player=new Audio();player.preload='auto';
 let unlocked=false,playToken=0;
-const SILENT='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=';
+const SILENT=wav(new Float32Array(SR/10));
 function unlock(){if(unlocked||!player.paused)return;unlocked=true;try{player.src=SILENT;const p=player.play();if(p&&p.catch)p.catch(e=>{if(e&&e.name==='NotAllowedError')unlocked=false})}catch(e){unlocked=false}}
 ['pointerdown','touchend','keydown'].forEach(t=>addEventListener(t,unlock,{passive:true,capture:true}));
 function eq(on){const e=$('eq');if(e)e.classList.toggle('on',on)}
-function playTune(T,count,bpm,onEnd){stopTune();const tok=++playToken;
-  clip(T,count,bpm).then(url=>{if(tok!==playToken)return;player.onended=()=>{if(tok!==playToken)return;eq(false);onEnd&&onEnd()};player.src=url;
-    const p=player.play();eq(true);if(p&&p.then)p.then(()=>{unlocked=true;$('soundMsg').hidden=true},e=>{if(e&&e.name==='AbortError')return;eq(false);alertBox('Tap "Hear it" to play the music.')})}).catch(()=>alertBox('This browser can\'t play the music. Try Safari, Chrome or Edge.'))}
+function playTune(T,count,bpm,onEnd){stopTune();const tok=++playToken;let url;try{url=clip(T,count,bpm)}catch(e){alertBox('This browser can\'t play the music. Try Safari, Chrome or Edge.');return}
+  player.onended=()=>{if(tok!==playToken)return;eq(false);onEnd&&onEnd()};player.src=url;
+  let p;try{p=player.play()}catch(e){}eq(true);if(p&&p.then)p.then(()=>{unlocked=true;$('soundMsg').hidden=true},e=>{if(e&&e.name==='AbortError')return;eq(false);alertBox('Your browser held the music back. Tap "Hear it" to play it.')})}
 function stopTune(){playToken++;try{player.pause()}catch(e){}eq(false)}
 const CHORD={id:'_check',k:'C',bpm:100,m:'C4:.5 E4:.5 G4:.5 C5:2'};
 function soundCheck(){unlock();$('soundMsg').hidden=true;playTune(CHORD,4,100)}
 function alertBox(msg){const el=$('soundMsg');if(el){el.textContent=msg;el.hidden=false}}
-clip(CHORD,4,100);
 
 /* ---------- rounds ---------- */
 const CLIP=[6,12,11,10,9,8,7][now.getDay()];
@@ -231,7 +229,7 @@ function idle(){stopTune();R=null;const r=me&&ls.get(dkey(),null);$('dailyBtn').
 function start(daily){if(!me){$('who').animate([{transform:'scale(1)'},{transform:'scale(1.05)'},{transform:'scale(1)'}],{duration:400});return}
   unlock();const d=daily?dailyRound():{tunes:rshuf(TUNES.map(t=>t.id)).slice(0,5),triv:rshuf(TRIV.map((_,i)=>i)).slice(0,3)};
   const qs=d.tunes.map(id=>({kind:'tune',id})).concat(d.triv.map(i=>({kind:'triv',i})));
-  R={daily,qs,i:0,score:0,right:0,marks:[],clip:daily?CLIP:9};d.tunes.forEach(id=>{clip(TB[id],R.clip);clip(TB[id],60)});$('dailyBtn').disabled=$('practiceBtn').disabled=true;$('stage').scrollIntoView({behavior:'smooth',block:'start'});ask()}
+  R={daily,qs,i:0,score:0,right:0,marks:[],clip:daily?CLIP:9};$('dailyBtn').disabled=$('practiceBtn').disabled=true;$('stage').scrollIntoView({behavior:'smooth',block:'start'});ask()}
 function head(){return '<div class="qhead"><small>'+(R.daily?'Today\'s round':'Practice round')+' · '+(R.i+1)+' of '+R.qs.length+'</small><b>'+R.score+' points</b></div><div class="steps">'+R.qs.map((_,k)=>'<i class="'+(R.marks[k]===true?'y':R.marks[k]===false?'n':k===R.i?'c':'')+'"></i>').join('')+'</div>'}
 function ask(){const q=R.qs[R.i];if(q.kind==='tune')askTune(TB[q.id]);else askTriv(TRIV[q.i])}
 function opts(list){return '<div class="opts">'+list.map(o=>'<button type="button" data-v="'+esc(o)+'">'+esc(o)+'</button>').join('')+'</div>'}
