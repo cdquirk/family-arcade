@@ -172,7 +172,7 @@ const LOOKS={
  Paul:{hair:'#eeede8',style:'short',glasses:'#4a4a4a',beard:'#f1f0ec',horn:'chips',zzz:true},
  Shannon:{hair:'#e6c37a',style:'shoulder',glasses:'#6b4a3a',horn:'handbell',left:'book'},
  Katie:{hair:'#dcbc7e',style:'shoulder',horn:'mic',left:'dumbbell'},
- Gil:{hair:'#2e2a28',style:'short',glasses:'#1f1f1f',beard:'#5c5652',horn:'guitar'},
+ Gil:{hair:'#2e2a28',style:'short',glasses:'#1f1f1f',beard:'#5c5652',horn:'guitar',left:'trumpet',pocket:'calc'},
  Patrick:{hair:'#4a3426',style:'short',horn:'controller'},
  Parker:{hair:'#6b4a30',style:'wavy',glasses:'#2a2a2a',horn:'baritone'},
  Theo:{hair:'#9c7350',style:'curly',horn:'trombone'},
@@ -274,6 +274,9 @@ function drawPerson(x,gy,name,face,shirt,t,moving){
   else if(L.horn==='handbell'){box(11,-44,2.6,12,'#4a2c1a');g.beginPath();g.moveTo(7,-46);g.quadraticCurveTo(12,-60,17,-46);g.lineTo(19,-43);g.lineTo(5,-43);g.closePath();g.fillStyle='#e0b040';g.fill();el(12,-42,2,2,'#9a7020');el(10,-53,1.4,2.4,'#f7dd8a')}
   else if(L.horn==='baritone'){g.fillStyle='#e0b040';rr(10,-44,8,16,4);g.fill();el(19,-46,7,7,'#f0c858');el(19,-46,4,4,'#c9962a');box(9,-38,4,2,'#9a7020');box(9,-34,4,2,'#9a7020')}
   if(L.left==='dumbbell'){box(-13.3,-42,2.6,22,'#5b6068');box(-18,-45,11,4.5,'#3a3f46');box(-18,-22,11,4.5,'#3a3f46');el(-12,-31,3.2,3.2,'#f2cdb0')}
+  else if(L.left==='trumpet'){box(-31,-33,19,2.6,'#e8b54a');box(-25,-38,1.8,5,'#c99a32');box(-21.5,-38,1.8,5,'#c99a32');box(-18,-38,1.8,5,'#c99a32');box(-26,-29,12,2.2,'#e8b54a');
+    g.fillStyle='#f2c75a';g.beginPath();g.moveTo(-31,-32);g.lineTo(-39,-38);g.lineTo(-39,-24);g.closePath();g.fill();box(-13,-32.6,3,1.8,'#c99a32')}
+  if(L.pocket==='calc'){box(2,-52,7,9,'#3a3f46');box(3,-51,5,2.4,'#b8e0c8');box(3,-47.5,1.4,1.2,'#d7dde3');box(5,-47.5,1.4,1.2,'#d7dde3');box(3,-45.5,1.4,1.2,'#d7dde3');box(5,-45.5,1.4,1.2,'#f2b632')}
   else if(L.left==='book'){g.fillStyle='#7b2cbf';rr(-22,-40,13,16,2);g.fill();box(-20,-38,10,12,'#f6f1e8');box(-15.6,-40,1.2,16,'#5a1f8f')}
   box(-3,-60,6,6,skin);el(1,-71,12,13,skin);el(-10,-70,2.6,3.4,skin);
   g.fillStyle=h;
