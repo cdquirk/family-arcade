@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>The Family Arcade</title>
 <script>/* old preview links (?cast=1, ?scene=N) still open Treat Toss */try{if(/[?&](cast|scene)=/.test(location.search))location.replace('toss.html'+location.search)}catch(e){}</script>
+<script src="lock.js"></script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icons/favicon-32.png">
@@ -47,10 +48,33 @@ h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;line-height:1.05;margin:0;text-wr
 @keyframes fall{to{transform:translateY(110vh)}}
 .wrap{position:relative;z-index:1}
 @media (prefers-reduced-motion:reduce){.snow{display:none}.tile{transition:none}}
+.gate{display:none}
+html.locked .gate{display:flex}html.locked main.wrap{display:none}
+.gate{position:fixed;inset:0;z-index:5;align-items:center;justify-content:center;padding:24px;text-align:center}
+.gate .box{max-width:620px}
+.gate img{width:96px;height:96px;border-radius:22px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.gate h1{font-size:clamp(44px,10vw,80px);color:var(--gold);margin:16px 0 6px}
+.gate .lead{font-size:clamp(18px,3.6vw,22px);margin:0 0 22px}
+.clock{display:flex;gap:clamp(8px,2.5vw,16px);justify-content:center;margin:0 0 22px}
+.clock div{background:#fbf6ea;color:#2b241d;border-radius:16px;padding:12px 0 8px;width:clamp(68px,19vw,110px);box-shadow:0 10px 28px rgba(0,0,0,.35)}
+.clock b{display:block;font:700 clamp(32px,8vw,52px) Fredoka,sans-serif;line-height:1;color:var(--red);font-variant-numeric:tabular-nums}
+.clock span{font:800 11px Nunito,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#5a4f43}
+.gate .note{color:var(--mute);margin:0}
+.gate .sig{font:600 22px Fredoka,sans-serif;color:var(--gold);margin:14px 0 0}
 </style>
 </head>
 <body>
 <div class="snow" aria-hidden="true" id="snow"></div>
+<div class="gate" id="gate" role="region" aria-label="Countdown">
+  <div class="box">
+    <img src="icons/icon-192.png" alt="">
+    <h1>Not yet, y'all!</h1>
+    <p class="lead">The Family Arcade opens for everyone at the same moment: <b>Christmas morning at 10 a.m. Eastern</b> (9 a.m. Central).</p>
+    <div class="clock" aria-live="off"><div><b id="cd-d">0</b><span>Days</span></div><div><b id="cd-h">00</b><span>Hours</span></div><div><b id="cd-m">00</b><span>Minutes</span></div><div><b id="cd-s">00</b><span>Seconds</span></div></div>
+    <p class="note">Keep your card handy and scan it again at 10. This page will open by itself if you leave it up.</p>
+    <p class="sig">Love, Cindy</p>
+  </div>
+</div>
 <main class="wrap">
   <div class="hero"><img src="icons/icon-192.png" alt=""><h1>The Family <span>Arcade</span></h1></div>
 
@@ -78,6 +102,7 @@ h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;line-height:1.05;margin:0;text-wr
   </section>
 </main>
 <script>
+{const O=window.ARCADE_OPEN;if(O){const $=i=>document.getElementById(i),p=n=>String(n).padStart(2,'0');const tick=()=>{let t=Math.max(0,Math.floor((O-Date.now())/1000));if(t<=0){document.documentElement.classList.remove('locked');clearInterval(iv);return}$('cd-d').textContent=Math.floor(t/86400);$('cd-h').textContent=p(Math.floor(t%86400/3600));$('cd-m').textContent=p(Math.floor(t%3600/60));$('cd-s').textContent=p(t%60)};const iv=setInterval(tick,1000);tick()}}
 {const s=document.getElementById('snow');if(s&&!matchMedia('(prefers-reduced-motion: reduce)').matches){for(let i=0;i<40;i++){const f=document.createElement('i'),z=2+Math.random()*5;f.style.left=Math.random()*100+'%';f.style.width=f.style.height=z+'px';f.style.opacity=.25+Math.random()*.5;f.style.animationDuration=(8+Math.random()*12)+'s';f.style.animationDelay=(-Math.random()*20)+'s';s.appendChild(f)}}}
 </script>
 </body>
