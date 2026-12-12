@@ -83,7 +83,7 @@ td.n{text-align:right;font:600 16px Fredoka,sans-serif;color:var(--gold);white-s
       <p class="note">The clips get shorter as the week goes on. Monday you hear twelve notes. By Sunday, just six. Every right answer plants a seed in your bed. Play a few days in a row and things start to bloom. Skip a few days and your bed wilts.</p></div>
     <div class="card"><h3 style="font-size:20px;margin-bottom:6px">♪ Pam's Picks</h3>
       <p style="margin:0">Pam's favorites: <i>At Last</i> (her number one), <i>Unforgettable</i>, <i>Moon River</i>, <i>Misty</i>, <i>The Girl from Ipanema</i>, <i>It Had to Be You</i>, <i>Crazy</i> and <i>Where Is Love?</i></p>
-      <p class="note">These songs are still under copyright, so the garden can't play them. Instead they turn up as Pam's Picks bonus questions in the daily round.</p></div>
+      <p class="note"><i>It Had to Be You</i> (1924) is old enough to be public domain, so it's in the playlist, played from the original sheet music. The others are still under copyright, so they turn up as Pam's Picks bonus questions instead.</p></div>
   </div>
 </div></section>
 
@@ -125,6 +125,7 @@ const TUNES=[
  {id:'ent',t:'The Entertainer',c:'Scott Joplin',e:3,y:1902,k:'C',bpm:84,m:'D4:.25 D#4:.25 E4:.25 C5:.5 E4:.25 C5:.5 E4:.25 C5:1.25 C5:.25 D5:.25 D#5:.25 E5:.25 C5:.25 D5:.25 E5:.5 B4:.25 D5:.5 C5:1.5 D4:.25 D#4:.25 E4:.25 C5:.5 E4:.25 C5:.5 E4:.25 C5:1.25 A4:.25 G4:.25 F#4:.25 A4:.25 C5:.25 E5:.5 D5:.25 C5:.25 A4:.25 D5:1.5',f:'Joplin was the King of Ragtime. The Entertainer made a huge comeback in 1973 thanks to the movie The Sting.'},
  {id:'ballgame',t:'Take Me Out to the Ball Game',c:'Albert Von Tilzer',e:3,y:1908,k:'C',bpm:150,m:'C5:2 A4:1 G4:1 E4:1 G4:3 D4:3 C5:2 A4:1 G4:1 E4:1 G4:5 A4:1 G#4:1 A4:1 E4:1 F4:1 G4:1 A4:2 F4:1 D4:3',f:'Neither songwriter had been to a baseball game when they wrote it. Now it\'s sung at every seventh-inning stretch.'},
  {id:'danube',t:'The Blue Danube',c:'Johann Strauss II',e:2,y:1866,k:'D',bpm:170,m:'D4:1 D4:1 F#4:1 A4:1 A4:2 A5:.5 A5:2.5 F#5:.5 F#5:2.5 D4:1 D4:1 F#4:1 A4:1 A4:2 A5:.5 A5:2.5 G5:.5 G5:2.5 C#4:1 C#4:1 E4:1 B4:1 B4:2 B5:.5 B5:2.5 G#5:.5 G#5:2.5',f:'The Waltz King\'s biggest hit. It floats through the spaceship scene in 2001: A Space Odyssey.'},
+ {id:'had',t:'It Had to Be You',c:'Isham Jones',e:3,y:1924,k:'G',bpm:150,pam:true,m:'D4:1 E4:.5 D4:.5 E4:.5 F#4:4.5 F#4:1 F#4:1 G4:.5 F#4:.5 G4:.5 G#4:5.5 G#4:1 A4:.5 G#4:.5 A4:.5 B4:2 G4:.5 A4:.5 G#4:.5 A4:.5 B4:2 G4:.5 A4:.5 G#4:.5 A4:.5 B4:4.5 B4:1 A4:1 B4:.5 A4:.5 B4:.5 D5:4.5 D5:1 B4:1 A4:.5 B4:.5 A4:.5 G4:4.5 G4:1 G4:1 G4:.5 F#4:.5 G4:.5 A4:2.5 G4:.5 F#4:.5 G4:.5 A4:2.5 B4:.5 E5:.5 B4:.5 A4:4.5',f:'One of Pam\'s Picks! Isham Jones wrote the music, and his orchestra recorded it in 1924. Melody read straight from the original 1924 sheet music.'},
  {id:'scarb',t:'Scarborough Fair',c:'Traditional English ballad',e:4,y:0,k:'A m',bpm:120,m:'A4:2 A4:1 E5:1 E5:1 E5:1 B4:1.5 C5:.5 B4:1 A4:3 E5:1 G5:2 A5:1 G5:1 E5:1 F#5:1 D5:1 E5:3',f:'A ballad that goes back centuries. The herbs in it are parsley, sage, rosemary and thyme. Pam probably grows all four.'},
 ];
 const COMPOSERS=[...new Set(TUNES.map(t=>t.c))].concat(['Franz Schubert','Frédéric Chopin','George Frideric Handel','Johannes Brahms','John Philip Sousa','Pyotr Ilyich Tchaikovsky','Stephen Foster','Antonín Dvořák']);
@@ -203,7 +204,7 @@ function addTone(buf,m,t,dur,vol,kind){const f=hz(m),start=Math.floor(t*SR),len=
   for(const[k,tri,v]of parts){const tau=(len/k+.15)/6.9,amp=v*(kind==='bass'?1:vol);for(let i=0;i<n;i++){const tt=i/SR,env=tt<.006?tt/.006:Math.exp(-(tt-.006)/tau),ph=w*k*i;buf[start+i]+=amp*env*(tri?TRI(ph):Math.sin(ph))}}}
 // automatic harmony: every half bar, pick the chord in the key that holds the melody note
 function harmony(T,notes){const [tn,mode]=T.k.split(' '),tonic=NI[tn[0]]+(tn[1]==='#'?1:0),minor=mode==='m';
-  const CH=minor?[[0,3,7],[7,11,2],[5,8,0],[8,0,3],[3,7,10]]:[[0,4,7],[7,11,2],[5,9,0],[9,0,4],[2,5,9]];
+  const CH=minor?[[0,3,7],[7,11,2],[5,8,0],[8,0,3],[3,7,10],[2,6,9,0],[7,11,2,5]]:[[0,4,7],[7,11,2],[5,9,0],[9,0,4],[2,5,9],[9,1,4,7],[2,6,9,0],[4,8,11,2]];
   const win=T.bpm>140?3:2,out=[];let beat=0,next=0,prev=CH[0];
   notes.forEach(n=>{if(beat>=next-1e-6){const pc=((midi(n.n)-tonic)%12+12)%12,ch=CH.find(c=>c.includes(pc))||prev;out.push({at:beat,ch});prev=ch;next=beat+win}beat+=n.d});
   return out.map((h,i)=>({at:h.at,len:(i+1<out.length?out[i+1].at:beat)-h.at,ch:h.ch.map(p=>(p+tonic)%12)}))}
@@ -264,7 +265,7 @@ function askComposer(T,okTitle,pts){const comps=rshuf([T.c].concat(rshuf(COMPOSE
   wire(T.c,ok=>{if(ok)R.score+=50;setTimeout(()=>askEra(T,okTitle),700)})}
 function askEra(T,okTitle){const list=rshuf([ERAS[T.e]].concat(rshuf(ERAS.filter(e=>e!==ERAS[T.e])).slice(0,3)));
   $('stage').innerHTML=head()+'<div class="prompt">What era is it from?</div><p class="sub">Bonus: 25 points</p>'+opts(list)+'<div class="fact" id="fact"></div><div class="player" style="margin-top:12px"><button type="button" id="nextBtn" class="go" hidden>Next</button><div class="eq" id="eq"><i></i><i></i><i></i><i></i><i></i></div></div>';
-  wire(ERAS[T.e],ok=>{if(ok)R.score+=25;R.marks[R.i]=okTitle;$('fact').innerHTML='<b>'+esc(T.t)+'</b> · '+esc(T.c)+(T.y?', '+T.y:'')+'<br>'+esc(T.f);$('fact').classList.add('on');
+  wire(ERAS[T.e],ok=>{if(ok)R.score+=25;R.marks[R.i]=okTitle;$('fact').innerHTML=(T.pam?'<span style="color:var(--pink);font-weight:800">♪ Pam\'s Pick</span><br>':'')+'<b>'+esc(T.t)+'</b> · '+esc(T.c)+(T.y?', '+T.y:'')+'<br>'+esc(T.f);$('fact').classList.add('on');
     playTune(T,60,T.bpm);$('nextBtn').hidden=false;$('nextBtn').onclick=next})}
 function askTriv(Q){const list=rshuf([Q[1]].concat(Q[2]));
   $('stage').innerHTML=head()+'<p class="lbl" style="margin-top:14px">'+(Q.pam?'♪ Pam\'s Picks bonus':'\'60s &amp; \'70s bonus')+'</p><div class="prompt" style="margin-top:2px">'+esc(Q[0])+'</div><p class="sub">100 points</p>'+opts(list)+'<div style="margin-top:12px"><button type="button" id="nextBtn" class="go" hidden>Next</button></div>';
