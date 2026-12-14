@@ -28,6 +28,12 @@ h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;line-height:1.05;margin:0;text-wr
 button{font:600 16px Fredoka,sans-serif;cursor:pointer;border-radius:999px;border:2px solid transparent;min-height:44px;padding:8px 18px}
 button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.key{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;font-size:13px;color:var(--mute);margin:4px 0 10px}
+.key span{display:flex;align-items:center;gap:6px}.key i{width:14px;height:14px;border-radius:4px;display:inline-block}
+.kh{background:var(--hit)}.kn{background:var(--near)}.km{background:var(--miss);outline:1px solid #6b7d77}
+.clue{background:#fbf6ea;color:#2b241d;border-radius:14px;padding:12px 16px;margin:12px auto 0;max-width:420px;font-size:16px;line-height:1.5}
+.clue:empty{display:none}.clue h4{margin:0 0 4px;font:600 17px Fredoka,sans-serif;color:#b81e33}.clue p{margin:2px 0}
+.clue b{font-family:Fredoka,sans-serif;letter-spacing:.04em}
 </style>
 </head>
 <body>
@@ -57,7 +63,9 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 </style>
 <section class="band" style="padding-top:16px"><div class="wrap board">
   <div class="who" id="who"></div>
-  <div class="grid" id="grid" aria-live="polite"></div>
+  <div class="key" aria-hidden="true"><span><i class="kh"></i>Right spot</span><span><i class="kn"></i>In the word, wrong spot</span><span><i class="km"></i>Not in the word</span></div>
+  <div class="grid" id="grid"></div>
+  <div class="clue" id="clue" aria-live="polite"></div>
   <div class="msg" id="msg"></div>
   <div class="kb" id="kb"></div>
 </div></section>
@@ -121,8 +129,20 @@ function render(){
   $('kb').textContent='';['qwertyuiop','asdfghjkl','+zxcvbnm-'].forEach(line=>{const kr=document.createElement('div');kr.className='kr';
     for(const ch of line){const b=document.createElement('button');b.type='button';b.className='k'+(ch==='+'||ch==='-'?' w':'')+(best[ch]?' '+best[ch]:'');
       b.textContent=ch==='+'?'Enter':ch==='-'?'Del':ch;b.dataset.k=ch==='+'?'enter':ch==='-'?'back':ch;kr.appendChild(b)}$('kb').appendChild(kr)});
+  clues(a);
   if(st.done)msg(st.won?['Genius.','Brilliant.','Sharp.','Nice one.','Solid.','Phew.'][st.rows.length-1]+' Come back tomorrow.':'The word was '+a.toUpperCase()+'. Tomorrow is a new day.',st.won?'good':'bad');
 }
+function clues(a){const el=$('clue');if(!st.rows.length||st.done){el.textContent='';return}
+  const O=['1st','2nd','3rd','4th','5th'],pos=Array(5).fill(''),notAt={},inW=new Set(),out=new Set();
+  st.rows.forEach(w=>grade(w,a).forEach((g,i)=>{const c=w[i];if(g==='h'){pos[i]=c;inW.add(c)}else if(g==='n'){inW.add(c);(notAt[c]=notAt[c]||new Set()).add(i)}else out.add(c)}));
+  inW.forEach(c=>out.delete(c));const U=c=>'<b>'+c.toUpperCase()+'</b>',L=[];
+  const pat=pos.map(c=>c?c.toUpperCase():'_').join(' ');
+  if(pos.some(Boolean))L.push('Locked in: <b>'+pat+'</b>');
+  const loose=[...inW].filter(c=>!pos.includes(c));
+  if(loose.length)L.push('In the word somewhere else: '+loose.map(c=>U(c)+' (not '+[...notAt[c]].sort().map(i=>O[i]).join(' or ')+')').join(', '));
+  if(out.size)L.push('Not in the word: '+[...out].sort().map(U).join(' '));
+  if(!pos.some(Boolean)&&!loose.length)L.push('None of those letters are in the word. Try all new ones.');
+  el.innerHTML='<h4>Your clues so far</h4>'+L.map(x=>'<p>'+x+'</p>').join('')}
 function msg(t,c){$('msg').textContent=t;$('msg').className='msg '+(c||'')}
 function press(k){
   if(st.done||!VALID)return;
