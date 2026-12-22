@@ -129,7 +129,7 @@ td.n{text-align:right;font:600 16px Fredoka,sans-serif;color:var(--gold);white-s
     <div class="pad r"><button type="button" class="brk" data-k="brake">Brake</button><button type="button" class="gas" data-k="gas" id="gasBtn">Gas</button></div>
   </div>
   <div class="raceBar">
-    <div style="display:flex;gap:16px;flex-wrap:wrap"><label class="chk"><input type="checkbox" id="autoGas"> Auto gas</label><label class="chk"><input type="checkbox" id="steady"> Steady steering (easier)</label></div>
+    <div style="display:flex;gap:16px;flex-wrap:wrap"><label class="chk"><input type="checkbox" id="autoGas"> Auto gas</label><label class="chk"><input type="checkbox" id="helpOn"> Steering help (easiest: the car steers itself)</label><label class="chk"><input type="checkbox" id="steady"> Steady steering (easier)</label></div>
     <div style="display:flex;gap:8px"><button type="button" id="pauseBtn">Pause</button><button type="button" id="quitBtn">Back to the garage</button></div>
   </div>
 </div></section>
@@ -291,8 +291,9 @@ const cv=$('cv'),cx=cv.getContext('2d');
 const marks=document.createElement('canvas');marks.width=CW;marks.height=CH;const mx=marks.getContext('2d');
 let G=null,keys={left:false,right:false,gas:false,brake:false},raf=0,last=0,paused=false;
 const touchy=matchMedia('(pointer:coarse)').matches;
-$('autoGas').checked=ls.get('fa-race-auto',touchy);$('autoGas').onchange=e=>ls.set('fa-race-auto',e.target.checked);
+$('autoGas').checked=ls.get('fa-race-auto2',true);$('autoGas').onchange=e=>ls.set('fa-race-auto2',e.target.checked);
 $('pads').classList.toggle('on',touchy);
+let helpOn=ls.get('fa-race-help2',true);$('helpOn').checked=helpOn;$('helpOn').onchange=e=>{helpOn=e.target.checked;ls.set('fa-race-help2',helpOn)};
 let steady=ls.get('fa-race-steady',true);$('steady').checked=steady;$('steady').onchange=e=>{steady=e.target.checked;ls.set('fa-race-steady',steady)};
 
 function newRace(){
@@ -318,10 +319,17 @@ function step(dt){
   if(g.phase!=='count')g.raceT+=dt;
   // ---- player ----
   const auto=$('autoGas').checked,gas=racing&&!g.finished?(keys.gas||(auto&&!keys.brake)):false,brake=keys.brake||g.finished;
-  const st=(keys.left?-1:0)+(keys.right?1:0);p.steer+=(st-p.steer)*Math.min(1,dt*10);
+  let st=(keys.left?-1:0)+(keys.right?1:0);
+  if(helpOn){ // steering help: the car follows the groove; left/right just moves you up or down the track
+    if(p.lane===undefined)p.lane=0;p.lane=Math.max(-50,Math.min(50,p.lane+st*90*dt));
+    const tk0=trk(p.x,p.y),sp0=Math.hypot(p.vx,p.vy),tg=ptAt(tk0.s+60+sp0*.35,p.lane);
+    let dh=Math.atan2(tg.y-p.y,tg.x-p.x)-p.h;while(dh>PI)dh-=2*PI;while(dh<-PI)dh+=2*PI;st=Math.max(-1,Math.min(1,dh*4))}
+  p.steer+=(st-p.steer)*Math.min(1,dt*10);
   const fx=Math.cos(p.h),fy=Math.sin(p.h);let vf=p.vx*fx+p.vy*fy,vr=-p.vx*fy+p.vy*fx;
   const tk=trk(p.x,p.y),mud=tk.d<-HW,speed=Math.hypot(p.vx,p.vy);
-  if(gas&&vf<sp.vmax)vf+=sp.acc*(1-Math.max(0,vf)/sp.vmax*.55)*dt;
+  const vcap=helpOn&&inTurn(tk.s)?sp.vmax*.62:sp.vmax;
+  if(gas&&vf<vcap)vf+=sp.acc*(1-Math.max(0,vf)/sp.vmax*.55)*dt;
+  if(helpOn&&vf>vcap)vf-=260*dt;
   if(brake)vf-=(g.finished?260:520)*dt*Math.sign(vf||1)*(Math.abs(vf)>5?1:0);
   if(!gas&&!brake)vf*=1-.35*dt;
   vf*=1-(mud?1.6:.08)*dt;
@@ -394,7 +402,7 @@ function render(){
   const lapShow=Math.min(g.laps,Math.max(1,p.lap+1));
   const cells=[['LAP',g.phase==='count'?'—':lapShow+'/'+g.laps],['POSITION',g.phase==='count'?'—':'P'+(g.finished?g.place:p.place)],['FENCE HITS',String(g.fence)],['BEST LAP',fmt(p.best)]];
   cells.forEach((k,i)=>{const x=CX-187+i*125;c.fillStyle=i===2&&g.fence?'#ff9aa6':'#b8cbc3';c.font='700 12px Nunito, sans-serif';c.fillText(k[0],x,CY-114);c.fillStyle=i===2&&g.fence?'#ff6b7d':'#f6f2ea';c.font='700 26px Fredoka, Trebuchet MS, sans-serif';c.fillText(k[1],x,CY-89)});
-  if(g.phase==='count'){c.fillStyle='rgba(0,0,0,.6)';rr(c,CX-250,CY+76,500,52,14);c.fill();c.fillStyle='#fff';c.font='600 22px Fredoka, Trebuchet MS, sans-serif';c.fillText(touchy?'Hold Gas, steer with ◀ ▶':'Arrow keys: Up = gas, Left/Right = steer, Down = brake',CX,CY+103)}
+  if(g.phase==='count'){c.fillStyle='rgba(0,0,0,.6)';rr(c,CX-250,CY+76,500,52,14);c.fill();c.fillStyle='#fff';c.font='600 22px Fredoka, Trebuchet MS, sans-serif';c.fillText(helpOn&&$('autoGas').checked?'Just watch it go. ◀ ▶ moves you up or down the track.':(touchy?'Hold Gas, steer with ◀ ▶':'Arrow keys: Up = gas, Left/Right = steer, Down = brake'),CX,CY+103)}
   if(g.phase==='count'){const n=Math.ceil(g.count-.4);c.fillStyle='rgba(0,0,0,.6)';rr(c,CX-120,CY-260,240,90,18);c.fill();
     for(let i=0;i<3;i++){c.fillStyle=n<=0?'#3fae5a':(3-i>n?'#d7263d':'#3a1a1d');c.beginPath();c.arc(CX-70+i*70,CY-215,26,0,6.283);c.fill()}}
   if(g.msgT>0){c.globalAlpha=Math.min(1,g.msgT*2);c.font='700 44px Fredoka, Trebuchet MS, sans-serif';c.lineWidth=8;c.strokeStyle='rgba(0,0,0,.7)';c.strokeText(g.msg,CX,CY+130);c.fillStyle=g.msg.startsWith('GREEN')?'#5ee07a':/FENCE|CRUNCH|Ouch|buff|felt/.test(g.msg)?'#ff6b7d':'#f2b632';c.fillText(g.msg,CX,CY+130);c.globalAlpha=1}
