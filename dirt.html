@@ -404,7 +404,7 @@ function step(dt){
   if(g.slingCool>0)g.slingCool-=dt;
   const rdy=!!g.target&&!(g.slingCool>0);if(rdy!==g.ready){g.ready=rdy;$('slingBtn').classList.toggle('ready',rdy);$('slingBtn').textContent=rdy?'SLINGSHOT! Tap now':'Slingshot'}
   if(g.phase==='race'&&!g.finished&&prev&&p.place!==prev){g.placeT=(g.placeT||0);if(g.t-g.placeT>1.2){g.placeT=g.t;if(p.place<prev)say(passLine(p.place));else if(Math.random()<.6)say(lostLine(p.place))}}
-  if(g.phase==='race'&&!g.finished){g.annT=(g.annT===undefined?4:g.annT)-dt;if(g.annT<0){g.annT=rnd(7,11);say(colorLine())}}
+  if(g.phase==='race'&&!g.finished){g.annT=(g.annT===undefined?4:g.annT)-dt;if(g.annT<0){g.annT=rnd(8,12);say(colorLine(),true)}}
   // particles
   g.parts.forEach(q=>{q.x+=q.vx*dt;q.y+=q.vy*dt;q.vx*=1-2*dt;q.vy*=1-2*dt;q.life-=dt});g.parts=g.parts.filter(q=>q.life>0);if(g.parts.length>500)g.parts.splice(0,g.parts.length-500);
   g.shake*=Math.pow(.02,dt);if(g.msgT>0)g.msgT-=dt;
@@ -444,7 +444,7 @@ function loop(t){raf=requestAnimationFrame(loop);const dt=Math.min(.033,(t-(last
 /* ---------- announcer + slingshot ---------- */
 function pick(a){return a[Math.floor(Math.random()*a.length)]}
 let annLast='',voiceV=null;
-function speak(t){try{if(!voiceOn||!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/P(\d)/g,'P $1'));
+function speak(t,big){try{if(!voiceOn||!window.speechSynthesis)return;if(speechSynthesis.speaking||speechSynthesis.pending){if(!big)return;speechSynthesis.cancel()}const u=new SpeechSynthesisUtterance(t.replace(/P(\d)/g,'P $1'));
   u.lang='en-US';u.rate=1;u.pitch=1;speechSynthesis.speak(u)}catch(e){}}
 function bestVoice(){const vs=speechSynthesis.getVoices().filter(v=>/^en[-_]/i.test(v.lang));
   const junk=/Fred|Ralph|Albert|Bahh|Bells|Boing|Bubbles|Cellos|Zarvox|Whisper|Trinoids|Wobble|Junior|Kathy|Bad News|Good News|Jester|Organ|Superstar|Grandma|Grandpa|Rocko|Shelley|Sandy|Flo|Eddy|Reed/i;
@@ -452,7 +452,7 @@ function bestVoice(){const vs=speechSynthesis.getVoices().filter(v=>/^en[-_]/i.t
   const score=v=>(/premium|enhanced|natural|neural/i.test(v.name)?50:0)+(/Samantha|Ava|Evan|Nathan|Tom|Aaron|Google US English|Microsoft (Aria|Guy|Jenny|Davis)|Alex|Allison|Susan/i.test(v.name)?30:0)+(/en[-_]US/i.test(v.lang)?10:0)+(v.localService?2:0);
   return ok.sort((a,b)=>score(b)-score(a))[0]||null}
 
-function say(t){if(!t||t===annLast)return;annLast=t;$('ann').textContent=t;speak(t)}
+function say(t,chat){if(!t||t===annLast)return;annLast=t;$('ann').textContent=t;speak(t,!chat)}
 const FAMLINE={Cindy:['Cindy is driving like the dogs are waiting at home.','Cindy built this whole arcade, and now she wants the trophy.'],
  Steve:['Steve knows every inch of this clay.','Steve has been on this fence before. Many times.','That is a man who has shaken down a sprint car or two.'],
  Pam:['Pam is singing in the cockpit, and it is working.','Pam has been to six continents. This quarter mile is nothing.'],
@@ -464,8 +464,9 @@ const FAMLINE={Cindy:['Cindy is driving like the dogs are waiting at home.','Cin
  Theo:['Theo is building this pass one brick at a time.','Theo is sliding that car around turn four like a trombone.'],
  Evelyn:['Evelyn is drawing a perfect line through the turns.','Evelyn is the youngest in the field and the fiercest.'],
  Gil:['Gil is crunching the numbers. The numbers say pass.','Gil is blowing his trumpet as he comes off turn two.']};
+const usedLines=new Set();function fresh(a){let f=a.filter(x=>!usedLines.has(x));if(!f.length){a.forEach(x=>usedLines.delete(x));f=a}const x=pick(f);usedLines.add(x);return x}
 function colorLine(){const t=G&&G.target;if(t&&Math.random()<.5)return 'Right on the bumper of '+t.name+'. Slingshot is LIT!';
-  const f=FAMLINE[me]||[];return Math.random()<.55&&f.length?pick(f):pick(['Roostertail is throwing dirt in everybody\'s face.','Bubba\'s crew chief is chewing his hat.','The cushion is building up high. Watch it.','Junior thinks he owns this place. He doesn\'t.','Lefty never turns right. Not once.','Clay is living up to his name tonight.','The concession stand just ran out of funnel cakes.'])}
+  const f=FAMLINE[me]||[];return Math.random()<.45&&f.length?fresh(f):fresh(['Roostertail is throwing dirt in everybody\'s face.','Bubba\'s crew chief is chewing his hat.','The cushion is building up high. Watch it.','Junior thinks he owns this place. He doesn\'t.','Lefty never turns right. Not once.','Clay is living up to his name tonight.','The concession stand just ran out of funnel cakes.'])}
 function passLine(pl){return pl===1?pick(['And '+(me||'our driver')+' takes the LEAD!','P1! The crowd is on its feet!']):pick(['Up to P'+pl+'! Nice move.','Gained a spot! P'+pl+' now.','That\'s a pass! '+(me||'Our driver')+' is up to P'+pl+'.'])}
 function lostLine(pl){return pick(['Lost a spot there. Back to P'+pl+'.','Somebody got by. Get back on that bumper!'])}
 function fenceLine(){return pick(['Into the fence! Steve felt that one from the grandstand.','Fence check! Still in one piece.','The fence wins that round.'])}
