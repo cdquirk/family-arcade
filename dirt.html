@@ -157,6 +157,8 @@ const PNUM={Cindy:'7',Steve:'99',Pam:'6',Paul:'4',Shannon:'21',Katie:'11',Patric
 const FB_CFG={apiKey:"AIzaSyA8j9hPPCaSJVE-pSOT37vLUY8sSff3L2Q",authDomain:"family-arcade-77ffc.firebaseapp.com",projectId:"family-arcade-77ffc",appId:"1:92873140313:web:b3699b0b961e10ae0c2948"};
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const rnd=(a,b)=>a+Math.random()*(b-a);
+/* each driver's race record is kept under their own name; once the family board has loaded, it is the only source */
+let boardLive=false;const mineKey=n=>'fa-race-mine-'+n;
 const fmt=ms=>ms==null||!isFinite(ms)?'—':(ms/1000).toFixed(2)+'s';
 
 /* ---------- cars ---------- */
@@ -317,7 +319,7 @@ $('pads').classList.toggle('on',touchy);
 let helpOn=ls.get('fa-race-help2',true);$('helpOn').checked=helpOn;$('helpOn').onchange=e=>{helpOn=e.target.checked;ls.set('fa-race-help2',helpOn)};
 let steady=ls.get('fa-race-steady',true);$('steady').checked=steady;$('steady').onchange=e=>{steady=e.target.checked;ls.set('fa-race-steady',steady)};
 
-function newRace(){
+function newRace(){annQ=null;
   const spec=CARS[car],sk={rookie:.84,regular:.94,pro:1.02}[diff];
   mx.clearRect(0,0,CW,CH);
   const grid=[];for(let row=0;row<4;row++)for(const l of[-30,30])grid.push({s:START-46-row*48,l});
@@ -335,7 +337,7 @@ function flash(t){G.msg=t;G.msgT=1.6}
 
 function step(dt){
   const g=G,p=g.p,sp=g.spec;g.t+=dt;
-  if(g.phase==='count'){g.count-=dt;if(g.count<=0){g.phase='race';g.raceT=0;p.lapStart=0;flash('GREEN FLAG!');say(pick(['Green flag! Here they come!','And they are off at Quirk County!','Green, green, green! '+(me||'Our driver')+' gets a good jump.']))}}
+  if(g.phase==='count'){g.count-=dt;if(g.count<=0){g.phase='race';g.raceT=0;p.lapStart=0;flash('GREEN FLAG!');say(pick(['Green flag! Here they come!','And they are off at Quirk County!','Green, green, green! '+(me||'Our driver')+' gets a good jump.']),true)}}
   const racing=g.phase==='race'||g.phase==='done';
   if(g.phase!=='count')g.raceT+=dt;
   // ---- player ----
@@ -380,7 +382,7 @@ function step(dt){
   if(g.phase!=='count')p.tot+=ds;else{p.tot=ns-START;if(p.tot>0)p.tot-=P}
   const done=Math.max(0,Math.floor(p.tot/P));
   if(done>p.lap&&!g.finished){const lt=(g.raceT-p.lapStart)*1000;p.lapStart=g.raceT;p.lap=done;p.lastLap=lt;if(lt<p.best){p.best=lt;if(done>1){flash('Fast lap! '+fmt(lt));say('Fast lap! '+fmt(lt)+(TTB&&lt<TTB.best?'. That beats today\'s time to beat!':'.'))}}
-    if(done>=g.laps){finish();}else if(done===g.laps-1){flash('White flag. One to go!');say('White flag! One lap to go, and '+(me||'our driver')+' is running P'+p.place+'.')}}
+    if(done>=g.laps){finish();}else if(done===g.laps-1){flash('White flag. One to go!');say('White flag! One lap to go, and '+(me||'our driver')+' is running P'+p.place+'.',true)}}
   // ---- AI ----
   g.ai.forEach((a,i)=>{
     const ahead=((a.s+90)%P+P)%P,target=g.phase==='count'?0:(inTurn(ahead)||inTurn(a.s)?a.vT:a.vS)*(a.done?.5:1);
@@ -404,14 +406,14 @@ function step(dt){
   if(g.slingCool>0)g.slingCool-=dt;
   const rdy=!!g.target&&!(g.slingCool>0);if(rdy!==g.ready){g.ready=rdy;$('slingBtn').classList.toggle('ready',rdy);$('slingBtn').textContent=rdy?'SLINGSHOT! Tap now':'Slingshot'}
   if(g.phase==='race'&&!g.finished&&prev&&p.place!==prev){g.placeT=(g.placeT||0);if(g.t-g.placeT>1.2){g.placeT=g.t;if(p.place<prev)say(passLine(p.place));else if(Math.random()<.6)say(lostLine(p.place))}}
-  if(g.phase==='race'&&!g.finished){g.annT=(g.annT===undefined?4:g.annT)-dt;if(g.annT<0){g.annT=rnd(8,12);say(colorLine(),true)}}
+  if(g.phase==='race'&&!g.finished){g.annT=(g.annT===undefined?2.5:g.annT)-dt;if(g.annT<0){if(busy()||annQ)g.annT=.4;else{g.annT=rnd(4.5,6.5);say(colorLine())}}}
   // particles
   g.parts.forEach(q=>{q.x+=q.vx*dt;q.y+=q.vy*dt;q.vx*=1-2*dt;q.vy*=1-2*dt;q.life-=dt});g.parts=g.parts.filter(q=>q.life>0);if(g.parts.length>500)g.parts.splice(0,g.parts.length-500);
   g.shake*=Math.pow(.02,dt);if(g.msgT>0)g.msgT-=dt;
   if(g.finished){g.after-=dt;if(g.after<=0&&!$('res').classList.contains('on'))showResults()}
 }
 
-function finish(){const g=G;g.finished=true;g.phase='done';g.after=2.2;g.place=1+g.ai.filter(a=>a.done).length;flash(g.place===1?'CHECKERED FLAG! YOU WIN!':'Checkered flag. P'+g.place);say(g.place===1?pick(['Checkered flag! '+(me||'Our driver')+' wins it! Somebody call Steve!','Victory lane at Quirk County! What a run!']):'Checkered flag. '+(me||'Our driver')+' brings it home '+ord(g.place)+'.')}
+function finish(){const g=G;g.finished=true;g.phase='done';g.after=2.2;g.place=1+g.ai.filter(a=>a.done).length;flash(g.place===1?'CHECKERED FLAG! YOU WIN!':'Checkered flag. P'+g.place);say(g.place===1?pick(['Checkered flag! '+(me||'Our driver')+' wins it! Somebody call Steve!','Victory lane at Quirk County! What a run!']):'Checkered flag. '+(me||'Our driver')+' brings it home '+ord(g.place)+'.',true)}
 
 /* ---------- render ---------- */
 function render(){
@@ -439,34 +441,52 @@ function render(){
   if(paused){c.fillStyle='rgba(0,0,0,.55)';c.fillRect(0,0,CW,CH);c.fillStyle='#fff';c.font='700 52px Fredoka, sans-serif';c.fillText('Caution flag. Paused.',CX,CY)}
 }
 
-function loop(t){raf=requestAnimationFrame(loop);const dt=Math.min(.033,(t-(last||t))/1000);last=t;if(!paused&&G){let s=dt;while(s>0){const d=Math.min(.012,s);step(d);s-=d}}if(G)render()}
+function loop(t){raf=requestAnimationFrame(loop);const dt=Math.min(.033,(t-(last||t))/1000);last=t;pumpSay();if(!paused&&G){let s=dt;while(s>0){const d=Math.min(.012,s);step(d);s-=d}}if(G)render()}
 
 /* ---------- announcer + slingshot ---------- */
 function pick(a){return a[Math.floor(Math.random()*a.length)]}
 let annLast='',voiceV=null;
-function speak(t,big){try{if(!voiceOn||!window.speechSynthesis)return;if(speechSynthesis.speaking||speechSynthesis.pending){if(!big)return;speechSynthesis.cancel()}const u=new SpeechSynthesisUtterance(t.replace(/P(\d)/g,'P $1'));
+/* She always finishes her sentence. A race call that comes up mid-sentence waits in annQ; flags outrank position calls, and stale calls are dropped. */
+let annQ=null,annAt=0;
+function busy(){return !!(voiceOn&&window.speechSynthesis&&(speechSynthesis.speaking||speechSynthesis.pending))}
+function speak(t){try{if(!voiceOn||!window.speechSynthesis)return;annAt=performance.now();const u=new SpeechSynthesisUtterance(t.replace(/P(\d)/g,'P $1'));
   u.lang='en-US';u.rate=1;u.pitch=1;speechSynthesis.speak(u)}catch(e){}}
+function pumpSay(){const now=performance.now();if(busy()){if(now-annAt>12000)speechSynthesis.cancel();return}
+  if(annQ){const q=annQ;annQ=null;if(q.flag||now-q.at<2500)putLine(q.t)}}
+function putLine(t){annLast=t;$('ann').textContent=t;speak(t)}
 function bestVoice(){const vs=speechSynthesis.getVoices().filter(v=>/^en[-_]/i.test(v.lang));
   const junk=/Fred|Ralph|Albert|Bahh|Bells|Boing|Bubbles|Cellos|Zarvox|Whisper|Trinoids|Wobble|Junior|Kathy|Bad News|Good News|Jester|Organ|Superstar|Grandma|Grandpa|Rocko|Shelley|Sandy|Flo|Eddy|Reed/i;
   const ok=vs.filter(v=>!junk.test(v.name));
   const score=v=>(/premium|enhanced|natural|neural/i.test(v.name)?50:0)+(/Samantha|Ava|Evan|Nathan|Tom|Aaron|Google US English|Microsoft (Aria|Guy|Jenny|Davis)|Alex|Allison|Susan/i.test(v.name)?30:0)+(/en[-_]US/i.test(v.lang)?10:0)+(v.localService?2:0);
   return ok.sort((a,b)=>score(b)-score(a))[0]||null}
 
-function say(t,chat){if(!t||t===annLast)return;annLast=t;$('ann').textContent=t;speak(t,!chat)}
-const FAMLINE={Cindy:['Cindy is driving like the dogs are waiting at home.','Cindy built this whole arcade, and now she wants the trophy.'],
- Steve:['Steve knows every inch of this clay.','Steve has been on this fence before. Many times.','That is a man who has shaken down a sprint car or two.'],
- Pam:['Pam is singing in the cockpit, and it is working.','Pam has been to six continents. This quarter mile is nothing.'],
- Paul:['Paul is awake and hungry for the lead.','Paul brought snacks. Of course Paul brought snacks.','Somebody check on Paul. Is he napping in turn three?'],
- Shannon:['Shannon is reading this track like a good book.','Shannon is ringing that handbell all the way down the straight.'],
- Katie:['Katie has trained for this. Leg day pays off.','Katie is belting it out in there. Listen to her go!'],
- Patrick:['Patrick is running this race like a business plan.','The Auburn man is on the move!'],
- Parker:['Parker is marching up through the field.','Parker is keeping time like a marching band drummer.'],
- Theo:['Theo is building this pass one brick at a time.','Theo is sliding that car around turn four like a trombone.'],
- Evelyn:['Evelyn is drawing a perfect line through the turns.','Evelyn is the youngest in the field and the fiercest.'],
- Gil:['Gil is crunching the numbers. The numbers say pass.','Gil is blowing his trumpet as he comes off turn two.']};
-const usedLines=new Set();function fresh(a){let f=a.filter(x=>!usedLines.has(x));if(!f.length){a.forEach(x=>usedLines.delete(x));f=a}const x=pick(f);usedLines.add(x);return x}
-function colorLine(){const t=G&&G.target;if(t&&Math.random()<.5)return 'Right on the bumper of '+t.name+'. Slingshot is LIT!';
-  const f=FAMLINE[me]||[];return Math.random()<.45&&f.length?fresh(f):fresh(['Roostertail is throwing dirt in everybody\'s face.','Bubba\'s crew chief is chewing his hat.','The cushion is building up high. Watch it.','Junior thinks he owns this place. He doesn\'t.','Lefty never turns right. Not once.','Clay is living up to his name tonight.','The concession stand just ran out of funnel cakes.'])}
+function say(t,flag){if(!t||t===annLast)return;if(busy()){if(!annQ||flag||!annQ.flag)annQ={t,flag:!!flag,at:performance.now()};return}putLine(t)}
+const FAMLINE={
+ Cindy:['Cindy is driving like the dogs are waiting at home.','Cindy built this whole arcade, and now she wants the trophy.','Jake, Lucy and Ziva are howling for Cindy tonight.','Cindy says bless your heart to every car she passes.','Cindy brought treats for the whole pit crew. The four-legged half, anyway.'],
+ Steve:['Steve knows every inch of this clay.','Steve has been on this fence before. Many times.','That is a man who has shaken down a sprint car or two.','If it races, Steve watches it. Tonight, he is in it.','Steve left the silver Porsche at home. Smart man.','Steve would rather be racing than mowing, and it shows.'],
+ Pam:['Pam is singing in the cockpit, and it is working.','Pam is hitting the high notes and the high line.','At last! Pam has found the fast groove.','Pam rings those handbells, and now she is ringing up laps.','Pam would like you off her flower bed and out of her lane.','The music teacher is giving lessons out there tonight.'],
+ Paul:['Paul is awake and hungry for the lead.','Paul brought snacks. Of course Paul brought snacks.','Somebody check on Paul. Is he napping in turn three?','The Georgia Tech engineer has this banking all figured out.','Paul has a seven letter word for that move. Awesome.'],
+ Shannon:['Shannon is reading this track like a good book.','Shannon is ringing that handbell all the way down the straight.','Shannon solved turn three like a word puzzle.','Go Dawgs! Shannon has some bite tonight.','Shannon learned her manners in Germany and her speed on the autobahn.'],
+ Katie:['Katie has trained for this. Leg day pays off.','Katie is belting it out in there. Listen to her go!','Katie learned to drive on the left in London. We turn left here too!','Katie would paint this whole track orange if we let her.','Katie skipped the baking to come racing. We forgive her.'],
+ Patrick:['Patrick is running this race like a business plan.','The Auburn man is on the move!','War Eagle! Patrick has his foot in it.','Patrick has put in the hours on the video games, and it shows.','Patrick means business tonight, folks.'],
+ Parker:['Parker is marching up through the field.','Parker is keeping time like a marching band drummer.','Senior year, and Parker is already at the head of the class.','Skipper has his nose on the glass, watching Parker go.','What a sweetheart. Until the green flag drops.'],
+ Theo:['Theo is building this pass one brick at a time.','Theo is sliding that car around turn four like a trombone.','Theo is touring colleges and lapping traffic.','Roxy is small, but she is barking loud for Theo.','If a piece falls off that car, Theo can snap it right back on.'],
+ Evelyn:['Evelyn is drawing a perfect line through the turns.','Evelyn is the youngest in the field and the fiercest.','That is some Warrior Cat driving from Evelyn!','Evelyn has more color on that car than a box of Kandi beads.','Evelyn plays a big horn, and she is using it.'],
+ Gil:['Gil is crunching the numbers. The numbers say pass.','Gil is blowing his trumpet as he comes off turn two.','Roll Tide! Gil is rolling right along.','Gil is studying for the C P A exam between turns.','Gil has that engine tuned like a guitar.']};
+/* family in the grandstand: never about whoever is driving */
+const STANDS=[['Steve','Steve is in the grandstand, telling everybody how he would have done it.'],['Paul','Paul is in the top row with a hot dog in each hand.'],['Pam','Pam sang the national anthem tonight. Not a dry eye in the pits.'],['Cindy','Cindy is in the pits, handing out dog treats.'],['Evelyn','Evelyn is up in the stands, sketching the whole field.'],['Theo','Theo is building a grandstand out of Legos, and it has better seats.'],['Shannon','Shannon brought a book to the races. She has not turned a page.'],['Katie','Katie is doing lunges on the bleachers.'],['Gil','Gil played the call to the post, and it was a beauty.'],['Parker','Parker has the whole band playing in the bleachers.'],['Patrick','Patrick is selling T-shirts by the gate. Business is good.']];
+const TRACK=['Roostertail is throwing dirt in everybody\'s face.','Bubba\'s crew chief is chewing his hat.','The cushion is building up high. Watch it.','Junior thinks he owns this place. He doesn\'t.','Lefty never turns right. Not once.','Clay is living up to his name tonight.','The concession stand just ran out of funnel cakes.','You can taste the dirt from row ten, folks.','Dusty has not washed that car since the Fourth of July.','That clay is getting slick and shiny down in turn two.','Smell that? That is race fuel and fried onions.','If you brought a white shirt tonight, it is brown now.','Roostertail\'s mama is in the front row, and she is not quiet.','Bubba built that engine in a barn, and the chickens helped.','There is a dog asleep in the infield, and he is not moving for anybody.','Lost and found has one boot. Just the one.','Junior is waving at the crowd. Junior should be steering.','The fence crew is on overtime, bless their hearts.','Lefty and Clay have not spoken since the potluck.','The moon is up, the lights are on, and this place is hopping!'];
+let usedLines=new Set(ls.get('fa-race-used',[]));function fresh(a){let f=a.filter(x=>!usedLines.has(x));if(!f.length){a.forEach(x=>usedLines.delete(x));f=a.filter(x=>x!==annLast)}const x=pick(f);usedLines.add(x);ls.set('fa-race-used',[...usedLines]);return x}
+function liveLine(){const g=G,p=g.p,who=me||'Our driver',o=[];const lead=g.ai.slice().sort((a,b)=>b.tot-a.tot)[0];
+  if(p.place===1)o.push(who+' has clean air and a clear track. '+lead.name+' is hunting.','Everybody is chasing '+who+' tonight!');
+  else o.push(lead.name+' has the lead, and '+who+' wants it.',who+' can see '+lead.name+' up front. Go get him!');
+  if(p.place>=5)o.push('Plenty of cars to pass, and '+who+' is just getting warmed up.');
+  if(g.fence===0&&p.lap>0)o.push('Not a scratch on '+who+'\'s car. Steve is impressed.');
+  if(g.fence>2)o.push(who+' and that fence are getting real close.');
+  if(g.target)o.push('Right on the bumper of '+g.target.name+'. Slingshot is lit!');
+  const f=o.filter(x=>x!==annLast&&x!==g.lastLive);return g.lastLive=pick(f.length?f:o)}
+function colorLine(){const f=FAMLINE[me]||[],x=Math.random();
+  if(x<.38&&f.length)return fresh(f);if(x<.55)return fresh(STANDS.filter(s=>s[0]!==me).map(s=>s[1]));if(x<.82)return fresh(TRACK);return liveLine()}
 function passLine(pl){return pl===1?pick(['And '+(me||'our driver')+' takes the LEAD!','P1! The crowd is on its feet!']):pick(['Up to P'+pl+'! Nice move.','Gained a spot! P'+pl+' now.','That\'s a pass! '+(me||'Our driver')+' is up to P'+pl+'.'])}
 function lostLine(pl){return pick(['Lost a spot there. Back to P'+pl+'.','Somebody got by. Get back on that bumper!'])}
 function fenceLine(){return pick(['Into the fence! Steve felt that one from the grandstand.','Fence check! Still in one piece.','The fence wins that round.'])}
@@ -491,10 +511,10 @@ function showResults(){const g=G,p=g.p;
   $('resPos').textContent=ord(g.place);$('resBest').textContent=fmt(p.best);$('resFence').textContent=g.fence;$('resLine').textContent=line(g.fence,g.place);
   $('res').classList.add('on');
   if(!me){$('resNote').textContent='Pick who\'s driving in the garage to get on the board.';return}
-  const mine=Object.assign({best:null,car:'',fences:0,races:0,wins:0},BOARD[me]||ls.get('fa-race-mine',{}));
+  const mine=Object.assign({best:null,car:'',fences:0,races:0,wins:0},BOARD[me]||(boardLive?{}:ls.get(mineKey(me),{})));
   const nb=isFinite(p.best)&&(mine.best==null||p.best<mine.best);
   const rec={best:Math.round(nb?p.best:mine.best),car:nb?car:(CARS[mine.car]?mine.car:car),fences:(mine.fences||0)+g.fence,races:(mine.races||0)+1,wins:(mine.wins||0)+(g.place===1?1:0),at:Date.now()};
-  ls.set('fa-race-mine',rec);BOARD[me]=rec;renderBoard();
+  ls.set(mineKey(me),rec);BOARD[me]=rec;renderBoard();
   if(isFinite(p.best)){const od=DAY[me]&&DAY[me].day===TODAY?DAY[me]:null;if(!od||p.best<od.best){const dr={day:TODAY,best:Math.round(p.best),car,at:Date.now()};DAY[me]=dr;renderDay();
     if(TTB&&TTB.who===me)setTimeout(()=>{$('resNote').textContent=(me+' holds today\'s time to beat!')},50);if(postDay)postDay(TODAY+'_'+me,dr).catch(()=>{})}}
   $('resNote').textContent=nb?'New personal best lap for '+me+'!':'';
@@ -524,15 +544,15 @@ function togglePause(){if(!G||G.finished)return;paused=!paused;$('pauseBtn').tex
 $('pauseBtn').onclick=togglePause;
 function go(){if(me&&voiceOn)speak('Welcome to Quirk County Speedway.');if(!me){$('who').scrollIntoView({behavior:'smooth',block:'center'});$('who').animate([{transform:'scale(1)'},{transform:'scale(1.04)'},{transform:'scale(1)'}],{duration:400});return}
   $('menu').style.display='none';$('raceBox').classList.add('on');newRace();if(!raf){last=0;raf=requestAnimationFrame(loop)}$('raceBox').scrollIntoView({block:'start'});if(document.activeElement)document.activeElement.blur();cv.tabIndex=-1;cv.focus({preventScroll:true})}
-function toGarage(){$('raceBox').classList.remove('on');$('menu').style.display='';cancelAnimationFrame(raf);raf=0;G=null;drawGarage()}
+function toGarage(){$('raceBox').classList.remove('on');$('menu').style.display='';cancelAnimationFrame(raf);raf=0;G=null;annQ=null;drawGarage()}
 $('startBtn').onclick=go;$('againBtn').onclick=()=>{newRace()};$('garBtn').onclick=toGarage;$('quitBtn').onclick=toGarage;
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&G&&!G.finished&&!paused)togglePause()});
 
-applyMode();buildBg();carBtns();drawGarage();BOARD[me]=me?ls.get('fa-race-mine',undefined):undefined;if(!BOARD[me])delete BOARD[me];renderBoard();
+applyMode();buildBg();carBtns();drawGarage();try{localStorage.removeItem('fa-race-mine')}catch(e){}{const r=me?ls.get(mineKey(me),null):null;if(r)BOARD[me]=r}renderBoard();
 (async()=>{try{const V='10.12.2',A=await import('https://www.gstatic.com/firebasejs/'+V+'/firebase-app.js'),F=await import('https://www.gstatic.com/firebasejs/'+V+'/firebase-firestore.js');
   const DB=F.getFirestore(A.initializeApp(FB_CFG));post=(id,d)=>F.setDoc(F.doc(DB,'race',id),d);postDay=(id,d)=>F.setDoc(F.doc(DB,'raceday',id),d);
   F.onSnapshot(F.query(F.collection(DB,'raceday'),F.where('day','==',TODAY)),s=>{s.docs.forEach(x=>{const n=x.id.split('_')[1];if(PLAYERS.includes(n))DAY[n]=x.data()});renderDay()},()=>{});
-  F.onSnapshot(F.collection(DB,'race'),s=>{s.docs.forEach(x=>{if(PLAYERS.includes(x.id))BOARD[x.id]=x.data()});renderBoard()},()=>{$('boardNote').textContent='The family board isn\'t open yet. Your times are saved on this device.'})}
+  F.onSnapshot(F.collection(DB,'race'),s=>{if(!s.metadata.fromCache){boardLive=true;Object.keys(BOARD).forEach(k=>delete BOARD[k])}s.docs.forEach(x=>{if(PLAYERS.includes(x.id))BOARD[x.id]=x.data()});renderBoard()},()=>{$('boardNote').textContent='The family board isn\'t open yet. Your times are saved on this device.'})}
   catch(e){$('boardNote').textContent='The family board couldn\'t load. Your times are saved on this device.'}})();
 }
 </script>
