@@ -158,6 +158,10 @@ const FB_CFG={apiKey:"AIzaSyA8j9hPPCaSJVE-pSOT37vLUY8sSff3L2Q",authDomain:"famil
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const rnd=(a,b)=>a+Math.random()*(b-a);
 /* each driver's race record is kept under their own name; once the family board has loaded, it is the only source */
+/* if this device is showing an old saved copy of the game, swap in the newest one before anybody races */
+const VER='dirt-3';
+(async()=>{try{const t=await(await fetch('dirt.html?check='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const VER='([\w-]+)'/);
+  if(m&&m[1]!==VER&&sessionStorage.getItem('fa-dirt-ver')!==m[1]&&!$('raceBox').classList.contains('on')){sessionStorage.setItem('fa-dirt-ver',m[1]);location.replace('dirt.html?v='+m[1])}}catch(e){}})();
 let boardLive=false;const mineKey=n=>'fa-race-mine-'+n;
 const fmt=ms=>ms==null||!isFinite(ms)?'—':(ms/1000).toFixed(2)+'s';
 
@@ -183,7 +187,7 @@ function applyMode(){const e=mode==='easy';helpOn=e;$('helpOn').checked=e;$('aut
   $('pads').classList.toggle('easy',e);
   $('modeNote').textContent=e?'The car follows the groove. Tap Slingshot when it glows to pass. The arrows move you up or down the track.':(touchy?'You steer with the arrow buttons and work the Gas and Brake yourself. Slingshot still works when it glows.':'Arrow keys: Up is gas, Down is brake, Left and Right steer. Space bar is Slingshot.')}
 chipSet('mode',MODES,mode,v=>{mode=v;ls.set('fa-race-mode',v);applyMode()});
-let voiceOn=ls.get('fa-race-voice',true);$('voiceOn').checked=voiceOn;$('voiceOn').onchange=e=>{voiceOn=e.target.checked;ls.set('fa-race-voice',voiceOn);if(!voiceOn&&window.speechSynthesis)speechSynthesis.cancel()};
+let voiceOn=ls.get('fa-race-voice',true);$('voiceOn').checked=voiceOn;$('voiceOn').onchange=e=>{voiceOn=e.target.checked;ls.set('fa-race-voice',voiceOn);if(!voiceOn&&window.speechSynthesis){annU=null;annQ=null;speechSynthesis.cancel()}};
 chipSet('laps',LAPS,laps,v=>{laps=+v;ls.set('fa-race-laps2',laps)});
 chipSet('diff',DIFF,diff,v=>{diff=v;ls.set('fa-race-diff',v)});
 
@@ -405,7 +409,7 @@ function step(dt){
   g.target=null;if(g.phase==='race'&&!g.finished){const pd=trk(p.x,p.y).d;let best=1e9;g.ai.forEach(a=>{const gap=a.tot-p.tot;if(gap>14&&gap<160&&Math.abs(a.l-pd)<60&&gap<best){best=gap;g.target=a}})}
   if(g.slingCool>0)g.slingCool-=dt;
   const rdy=!!g.target&&!(g.slingCool>0);if(rdy!==g.ready){g.ready=rdy;$('slingBtn').classList.toggle('ready',rdy);$('slingBtn').textContent=rdy?'SLINGSHOT! Tap now':'Slingshot'}
-  if(g.phase==='race'&&!g.finished&&prev&&p.place!==prev){g.placeT=(g.placeT||0);if(g.t-g.placeT>1.2){g.placeT=g.t;if(p.place<prev)say(passLine(p.place));else if(Math.random()<.6)say(lostLine(p.place))}}
+  if(g.phase==='race'&&!g.finished&&prev&&p.place!==prev){g.placeT=(g.placeT||0);if(g.t-g.placeT>3.5){g.placeT=g.t;if(p.place<prev)say(passLine(p.place));else if(Math.random()<.6)say(lostLine(p.place))}}
   if(g.phase==='race'&&!g.finished){g.annT=(g.annT===undefined?2.5:g.annT)-dt;if(g.annT<0){if(busy()||annQ)g.annT=.4;else{g.annT=rnd(4.5,6.5);say(colorLine())}}}
   // particles
   g.parts.forEach(q=>{q.x+=q.vx*dt;q.y+=q.vy*dt;q.vx*=1-2*dt;q.vy*=1-2*dt;q.life-=dt});g.parts=g.parts.filter(q=>q.life>0);if(g.parts.length>500)g.parts.splice(0,g.parts.length-500);
@@ -447,11 +451,14 @@ function loop(t){raf=requestAnimationFrame(loop);const dt=Math.min(.033,(t-(last
 function pick(a){return a[Math.floor(Math.random()*a.length)]}
 let annLast='',voiceV=null;
 /* She always finishes her sentence. A race call that comes up mid-sentence waits in annQ; flags outrank position calls, and stale calls are dropped. */
-let annQ=null,annAt=0;
-function busy(){return !!(voiceOn&&window.speechSynthesis&&(speechSynthesis.speaking||speechSynthesis.pending))}
+let annQ=null,annAt=0,annU=null,annEnd=0;
+/* some phones misreport whether they are talking, so track each line ourselves and leave a breath after it */
+function busy(){if(!voiceOn||!window.speechSynthesis)return false;const now=performance.now();
+  if(annU&&now-annAt<2500+annU.text.length*130)return true;
+  return speechSynthesis.speaking||speechSynthesis.pending||now-annEnd<350}
 function speak(t){try{if(!voiceOn||!window.speechSynthesis)return;annAt=performance.now();const u=new SpeechSynthesisUtterance(t.replace(/P(\d)/g,'P $1'));
-  u.lang='en-US';u.rate=1;u.pitch=1;speechSynthesis.speak(u)}catch(e){}}
-function pumpSay(){const now=performance.now();if(busy()){if(now-annAt>12000)speechSynthesis.cancel();return}
+  u.lang='en-US';u.rate=1;u.pitch=1;annU=u;u.onend=u.onerror=()=>{if(annU===u){annU=null;annEnd=performance.now()}};speechSynthesis.speak(u)}catch(e){annU=null}}
+function pumpSay(){const now=performance.now();if(busy()){if(now-annAt>25000){annU=null;speechSynthesis.cancel()}return}
   if(annQ){const q=annQ;annQ=null;if(q.flag||now-q.at<2500)putLine(q.t)}}
 function putLine(t){annLast=t;$('ann').textContent=t;speak(t)}
 function bestVoice(){const vs=speechSynthesis.getVoices().filter(v=>/^en[-_]/i.test(v.lang));
@@ -492,7 +499,7 @@ function lostLine(pl){return pick(['Lost a spot there. Back to P'+pl+'.','Somebo
 function fenceLine(){return pick(['Into the fence! Steve felt that one from the grandstand.','Fence check! Still in one piece.','The fence wins that round.'])}
 function trySling(){const g=G;if(!g||g.phase!=='race'||g.finished)return;
   if(!g.ready){say(g.slingCool>0?'Slingshot is recharging. Hang tight.':'Tuck in right behind a car until the button glows.');return}
-  const a=g.target;g.boostT=1.3;g.slingCool=2.2;g.ready=false;$('slingBtn').classList.remove('ready');$('slingBtn').textContent='Slingshot';
+  const a=g.target;g.boostT=1.3;g.slingCool=2.2;g.placeT=g.t;g.ready=false;$('slingBtn').classList.remove('ready');$('slingBtn').textContent='Slingshot';
   G.p.lane=Math.max(-50,Math.min(50,a.l>-10?a.l-44:a.l+44));
   flash('SLINGSHOT!');say(pick(['SLINGSHOT! Around '+a.name+' like he is parked!','Whoosh! '+(me||'Our driver')+' slingshots past '+a.name+'!','Look at that slingshot! '+a.name+' never saw it coming.']))}
 $('slingBtn').addEventListener('pointerdown',e=>{e.preventDefault();trySling()});
