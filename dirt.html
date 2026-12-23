@@ -445,8 +445,14 @@ function loop(t){raf=requestAnimationFrame(loop);const dt=Math.min(.033,(t-(last
 function pick(a){return a[Math.floor(Math.random()*a.length)]}
 let annLast='',voiceV=null;
 function speak(t){try{if(!voiceOn||!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/P(\d)/g,'P $1'));
-  if(!voiceV){const vs=speechSynthesis.getVoices();voiceV=vs.find(v=>/en-US/.test(v.lang)&&/(Fred|Ralph|Alex|Daniel|Aaron|Male)/i.test(v.name))||vs.find(v=>/en-US/.test(v.lang))||null}
-  if(voiceV)u.voice=voiceV;u.rate=1.12;u.pitch=.95;speechSynthesis.speak(u)}catch(e){}}
+  if(!voiceV)voiceV=bestVoice();
+  if(voiceV)u.voice=voiceV;u.lang='en-US';u.rate=1;u.pitch=1;speechSynthesis.speak(u)}catch(e){}}
+function bestVoice(){const vs=speechSynthesis.getVoices().filter(v=>/^en[-_]/i.test(v.lang));
+  const junk=/Fred|Ralph|Albert|Bahh|Bells|Boing|Bubbles|Cellos|Zarvox|Whisper|Trinoids|Wobble|Junior|Kathy|Bad News|Good News|Jester|Organ|Superstar|Grandma|Grandpa|Rocko|Shelley|Sandy|Flo|Eddy|Reed/i;
+  const ok=vs.filter(v=>!junk.test(v.name));
+  const score=v=>(/premium|enhanced|natural|neural/i.test(v.name)?50:0)+(/Samantha|Ava|Evan|Nathan|Tom|Aaron|Google US English|Microsoft (Aria|Guy|Jenny|Davis)|Alex|Allison|Susan/i.test(v.name)?30:0)+(/en[-_]US/i.test(v.lang)?10:0)+(v.localService?2:0);
+  return ok.sort((a,b)=>score(b)-score(a))[0]||null}
+if(window.speechSynthesis)speechSynthesis.onvoiceschanged=()=>{voiceV=bestVoice()};
 function say(t){if(!t||t===annLast)return;annLast=t;$('ann').textContent=t;speak(t)}
 const FAMLINE={Cindy:['Cindy is driving like the dogs are waiting at home.','Cindy built this whole arcade, and now she wants the trophy.'],
  Steve:['Steve knows every inch of this clay.','Steve has been on this fence before. Many times.','That is a man who has shaken down a sprint car or two.'],
