@@ -35,6 +35,14 @@ button.go{background:var(--red);border-color:var(--red);color:#fff;font-size:20p
 .chips{display:flex;flex-wrap:wrap;gap:7px}
 .chips button{min-height:40px;padding:5px 13px;font-size:15px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.ann{margin:10px 0 0;padding:10px 14px;border-radius:14px;background:#0d2620;border:2px solid var(--line);font:600 17px/1.35 Fredoka,sans-serif;color:#ffe9a8;min-height:48px;display:flex;align-items:center;gap:10px}
+.ann::before{content:"\1F399";font-size:20px}
+.sling{display:block;width:100%;margin:10px 0 0;min-height:72px;font-size:24px;border-radius:18px;border-width:3px;background:#1d2a33;color:#8aa0ad;border-color:#3b4f5c;touch-action:none;transition:transform .1s}
+.sling.ready{background:#f2b632;color:#2b1d05;border-color:#ffe08a;animation:glow .6s ease-in-out infinite alternate}
+.sling:active{transform:scale(.97)}
+@keyframes glow{from{box-shadow:0 0 0 0 rgba(242,182,50,.7)}to{box-shadow:0 0 26px 6px rgba(242,182,50,.55)}}
+.ttb{background:#2a2410;border:2px solid #f2b632;border-radius:16px;padding:12px 16px;margin:0 0 14px;font:600 18px Fredoka,sans-serif}
+.ttb small{display:block;font:400 14px Nunito,sans-serif;color:var(--mute)}
 </style>
 </head>
 <body>
@@ -76,6 +84,7 @@ td.n{text-align:right;font:600 16px Fredoka,sans-serif;color:var(--gold);white-s
       <button type="button" class="go" id="startBtn">Drop the green flag</button>
     </div>
   </div>
+  <div class="ttb" id="ttb">Today's time to beat: nobody has set one yet.<small>Best lap of the day wins. Race as often as you like.</small></div>
   <div class="boards">
     <div class="card"><h3 style="font-size:22px;margin-bottom:8px">Fastest laps</h3>
       <table><thead><tr><th>Driver</th><th>Ride</th><th style="text-align:right">Best lap</th></tr></thead><tbody id="tbFast"></tbody></table>
@@ -124,6 +133,8 @@ td.n{text-align:right;font:600 16px Fredoka,sans-serif;color:var(--gold);white-s
       <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px"><button type="button" class="go" id="againBtn" style="font-size:17px;padding:8px 22px">Race again</button><button type="button" id="garBtn">Back to the garage</button></div>
     </div></div>
   </div>
+  <div class="ann" id="ann" aria-live="polite">Welcome to Quirk County Speedway.</div>
+  <button type="button" class="sling" id="slingBtn">Slingshot</button>
   <div class="pads" id="pads">
     <div class="pad"><button type="button" data-k="left" aria-label="Steer left">◀</button><button type="button" data-k="right" aria-label="Steer right">▶</button></div>
     <div class="pad r"><button type="button" class="brk" data-k="brake">Brake</button><button type="button" class="gas" data-k="gas" id="gasBtn">Gas</button></div>
@@ -154,14 +165,14 @@ const CARS={
 const RIVALS=[['Dusty','#7a7f86','17'],['Clay','#a0522d','33'],['Bubba','#2b2f36','5'],['Junior','#e5c100','1J'],['Roostertail','#c2185b','44'],['Lefty','#1565c0','9']];
 
 /* ---------- menu ---------- */
-let me=ls.get('fa-me',null),car=ls.get('fa-race-car','midget'),laps=ls.get('fa-race-laps',8),diff=ls.get('fa-race-diff','regular');
+let me=ls.get('fa-me',null),car=ls.get('fa-race-car','midget'),laps=ls.get('fa-race-laps2',3),diff=ls.get('fa-race-diff','regular');
 $('who').innerHTML=PLAYERS.map(p=>'<button type="button" data-p="'+p+'" aria-pressed="'+(p===me)+'">'+p+'</button>').join('');
 $('who').onclick=e=>{const b=e.target.closest('button');if(!b)return;me=b.dataset.p;ls.set('fa-me',me);$('who').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawThumbs();drawGarage()};
 function carBtns(){$('cars').innerHTML=Object.keys(CARS).map(k=>'<button type="button" data-c="'+k+'" aria-pressed="'+(k===car)+'"><canvas width="140" height="68" data-t="'+k+'"></canvas>'+CARS[k].name+'<small>'+(k==='p911'?'Steve\'s pride':k==='sprint'?'410 power':'Light and quick')+'</small></button>').join('');$('carNote').textContent=CARS[car].blurb;drawThumbs()}
 $('cars').onclick=e=>{const b=e.target.closest('button');if(!b)return;car=b.dataset.c;ls.set('fa-race-car',car);carBtns()};
-const LAPS=[[5,'5 laps'],[8,'8 laps'],[15,'15 laps']],DIFF=[['rookie','Rookies'],['regular','Regulars'],['pro','Track champs']];
+const LAPS=[[3,'3 laps (quick)'],[5,'5 laps'],[10,'10 laps']],DIFF=[['rookie','Rookies'],['regular','Regulars'],['pro','Track champs']];
 function chipSet(el,list,cur,fn){$(el).innerHTML=list.map(o=>'<button type="button" data-v="'+o[0]+'" aria-pressed="'+(String(o[0])===String(cur))+'">'+o[1]+'</button>').join('');$(el).onclick=e=>{const b=e.target.closest('button');if(!b)return;fn(b.dataset.v);$(el).querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))}}
-chipSet('laps',LAPS,laps,v=>{laps=+v;ls.set('fa-race-laps',laps)});
+chipSet('laps',LAPS,laps,v=>{laps=+v;ls.set('fa-race-laps2',laps)});
 chipSet('diff',DIFF,diff,v=>{diff=v;ls.set('fa-race-diff',v)});
 
 /* garage picture: Steve's silver '99 911, side view */
@@ -300,7 +311,7 @@ function newRace(){
   const spec=CARS[car],sk={rookie:.84,regular:.94,pro:1.02}[diff];
   mx.clearRect(0,0,CW,CH);
   const grid=[];for(let row=0;row<4;row++)for(const l of[-30,30])grid.push({s:START-46-row*48,l});
-  const pSlot=1;const ai=[];let gi=0;
+  const pSlot=6;const ai=[];let gi=0;
   const pool=RIVALS.slice().sort(()=>Math.random()-.5);
   for(let i=0;i<6;i++){if(gi===pSlot)gi++;const g=grid[gi++],rv=pool[i];
     ai.push({name:rv[0],col:rv[1],num:rv[2],kind:car==='p911'?(i%2?'sprint':'midget'):car,s:g.s,l:g.l,lt:g.l,v:0,tot:g.s-START,
@@ -314,7 +325,7 @@ function flash(t){G.msg=t;G.msgT=1.6}
 
 function step(dt){
   const g=G,p=g.p,sp=g.spec;g.t+=dt;
-  if(g.phase==='count'){g.count-=dt;if(g.count<=0){g.phase='race';g.raceT=0;p.lapStart=0;flash('GREEN FLAG!')}}
+  if(g.phase==='count'){g.count-=dt;if(g.count<=0){g.phase='race';g.raceT=0;p.lapStart=0;flash('GREEN FLAG!');say(pick(['Green flag! Here they come!','And they are off at Quirk County!','Green, green, green! '+(me||'Our driver')+' gets a good jump.']))}}
   const racing=g.phase==='race'||g.phase==='done';
   if(g.phase!=='count')g.raceT+=dt;
   // ---- player ----
@@ -327,7 +338,9 @@ function step(dt){
   p.steer+=(st-p.steer)*Math.min(1,dt*10);
   const fx=Math.cos(p.h),fy=Math.sin(p.h);let vf=p.vx*fx+p.vy*fy,vr=-p.vx*fy+p.vy*fx;
   const tk=trk(p.x,p.y),mud=tk.d<-HW,speed=Math.hypot(p.vx,p.vy);
-  const vcap=helpOn&&inTurn(tk.s)?sp.vmax*.62:sp.vmax;
+  const boost=g.boostT>0;if(boost)g.boostT-=dt;
+  const vcap=boost?sp.vmax*1.3:(helpOn&&inTurn(tk.s)?sp.vmax*.62:sp.vmax);
+  if(boost&&vf<vcap)vf+=sp.acc*1.6*dt;
   if(gas&&vf<vcap)vf+=sp.acc*(1-Math.max(0,vf)/sp.vmax*.55)*dt;
   if(helpOn&&vf>vcap)vf-=260*dt;
   if(brake)vf-=(g.finished?260:520)*dt*Math.sign(vf||1)*(Math.abs(vf)>5?1:0);
@@ -345,7 +358,7 @@ function step(dt){
   const t2=trk(p.x,p.y);
   if(t2.d>HW-9){const o=t2.d-(HW-9);p.x-=t2.nx*o;p.y-=t2.ny*o;const vn=p.vx*t2.nx+p.vy*t2.ny;
     if(vn>0){p.vx-=1.35*vn*t2.nx;p.vy-=1.35*vn*t2.ny;p.vx*=.72;p.vy*=.72;
-      if(vn>45&&g.t-g.lastHit>.7&&g.phase!=='count'){g.lastHit=g.t;if(!g.finished){g.fence++;flash(['CRUNCH!','FENCE!','Ouch. The fence.','That\'ll buff out.','Steve felt that one.'][Math.min(4,g.fence-1)])}g.shake=Math.min(14,vn/18);
+      if(vn>45&&g.t-g.lastHit>.7&&g.phase!=='count'){g.lastHit=g.t;if(!g.finished){g.fence++;if(Math.random()<.7)say(fenceLine());flash(['CRUNCH!','FENCE!','Ouch. The fence.','That\'ll buff out.','Steve felt that one.'][Math.min(4,g.fence-1)])}g.shake=Math.min(14,vn/18);
         for(let i=0;i<18;i++)g.parts.push({x:p.x+t2.nx*8,y:p.y+t2.ny*8,vx:rnd(-90,90)-t2.nx*rnd(20,120),vy:rnd(-90,90)-t2.ny*rnd(20,120),life:rnd(.3,.6),c:Math.random()<.5?'#ffd35a':'#fff'})}}}
   if(t2.d<-HW-60){const o=-HW-60-t2.d;p.x+=t2.nx*o;p.y+=t2.ny*o;p.vx*=.6;p.vy*=.6}
   // dirt roost + tire marks
@@ -356,8 +369,8 @@ function step(dt){
   const ns=trk(p.x,p.y).s;let ds=ns-p.lastS;if(ds>P/2)ds-=P;if(ds<-P/2)ds+=P;p.lastS=ns;
   if(g.phase!=='count')p.tot+=ds;else{p.tot=ns-START;if(p.tot>0)p.tot-=P}
   const done=Math.max(0,Math.floor(p.tot/P));
-  if(done>p.lap&&!g.finished){const lt=(g.raceT-p.lapStart)*1000;p.lapStart=g.raceT;p.lap=done;p.lastLap=lt;if(lt<p.best){p.best=lt;if(done>1)flash('Fast lap! '+fmt(lt))}
-    if(done>=g.laps){finish();}else if(done===g.laps-1)flash('White flag. One to go!')}
+  if(done>p.lap&&!g.finished){const lt=(g.raceT-p.lapStart)*1000;p.lapStart=g.raceT;p.lap=done;p.lastLap=lt;if(lt<p.best){p.best=lt;if(done>1){flash('Fast lap! '+fmt(lt));say('Fast lap! '+fmt(lt)+(TTB&&lt<TTB.best?'. That beats today\'s time to beat!':'.'))}}
+    if(done>=g.laps){finish();}else if(done===g.laps-1){flash('White flag. One to go!');say('White flag! One lap to go, and '+(me||'our driver')+' is running P'+p.place+'.')}}
   // ---- AI ----
   g.ai.forEach((a,i)=>{
     const ahead=((a.s+90)%P+P)%P,target=g.phase==='count'?0:(inTurn(ahead)||inTurn(a.s)?a.vT:a.vS)*(a.done?.5:1);
@@ -375,14 +388,20 @@ function step(dt){
     const dx=p.x-a.x,dy=p.y-a.y,d=Math.hypot(dx,dy);if(d<24&&d>0){const o=(24-d),nx=dx/d,ny=dy/d;p.x+=nx*o;p.y+=ny*o;const vn=p.vx*nx+p.vy*ny;if(vn<0){p.vx-=1.2*vn*nx;p.vy-=1.2*vn*ny}p.vx*=.985;p.vy*=.985;a.v*=.99}
   });
   // place
-  p.place=1+g.ai.filter(a=>a.tot>p.tot).length;
+  const prev=p.place;p.place=1+g.ai.filter(a=>a.tot>p.tot).length;
+  // slingshot: tucked in behind a car?
+  g.target=null;if(g.phase==='race'&&!g.finished){const pd=trk(p.x,p.y).d;let best=1e9;g.ai.forEach(a=>{const gap=a.tot-p.tot;if(gap>14&&gap<160&&Math.abs(a.l-pd)<60&&gap<best){best=gap;g.target=a}})}
+  if(g.slingCool>0)g.slingCool-=dt;
+  const rdy=!!g.target&&!(g.slingCool>0);if(rdy!==g.ready){g.ready=rdy;$('slingBtn').classList.toggle('ready',rdy);$('slingBtn').textContent=rdy?'SLINGSHOT! Tap now':'Slingshot'}
+  if(g.phase==='race'&&!g.finished&&prev&&p.place!==prev){g.placeT=(g.placeT||0);if(g.t-g.placeT>1.2){g.placeT=g.t;if(p.place<prev)say(passLine(p.place));else if(Math.random()<.6)say(lostLine(p.place))}}
+  if(g.phase==='race'&&!g.finished){g.annT=(g.annT===undefined?4:g.annT)-dt;if(g.annT<0){g.annT=rnd(7,11);say(colorLine())}}
   // particles
   g.parts.forEach(q=>{q.x+=q.vx*dt;q.y+=q.vy*dt;q.vx*=1-2*dt;q.vy*=1-2*dt;q.life-=dt});g.parts=g.parts.filter(q=>q.life>0);if(g.parts.length>500)g.parts.splice(0,g.parts.length-500);
   g.shake*=Math.pow(.02,dt);if(g.msgT>0)g.msgT-=dt;
   if(g.finished){g.after-=dt;if(g.after<=0&&!$('res').classList.contains('on'))showResults()}
 }
 
-function finish(){const g=G;g.finished=true;g.phase='done';g.after=2.2;g.place=1+g.ai.filter(a=>a.done).length;flash(g.place===1?'CHECKERED FLAG! YOU WIN!':'Checkered flag. P'+g.place)}
+function finish(){const g=G;g.finished=true;g.phase='done';g.after=2.2;g.place=1+g.ai.filter(a=>a.done).length;flash(g.place===1?'CHECKERED FLAG! YOU WIN!':'Checkered flag. P'+g.place);say(g.place===1?pick(['Checkered flag! '+(me||'Our driver')+' wins it! Somebody call Steve!','Victory lane at Quirk County! What a run!']):'Checkered flag. '+(me||'Our driver')+' brings it home '+ord(g.place)+'.')}
 
 /* ---------- render ---------- */
 function render(){
@@ -405,14 +424,45 @@ function render(){
   if(g.phase==='count'){c.fillStyle='rgba(0,0,0,.6)';rr(c,CX-250,CY+76,500,52,14);c.fill();c.fillStyle='#fff';c.font='600 22px Fredoka, Trebuchet MS, sans-serif';c.fillText(helpOn&&$('autoGas').checked?'Just watch it go. ◀ ▶ moves you up or down the track.':(touchy?'Hold Gas, steer with ◀ ▶':'Arrow keys: Up = gas, Left/Right = steer, Down = brake'),CX,CY+103)}
   if(g.phase==='count'){const n=Math.ceil(g.count-.4);c.fillStyle='rgba(0,0,0,.6)';rr(c,CX-120,CY-260,240,90,18);c.fill();
     for(let i=0;i<3;i++){c.fillStyle=n<=0?'#3fae5a':(3-i>n?'#d7263d':'#3a1a1d');c.beginPath();c.arc(CX-70+i*70,CY-215,26,0,6.283);c.fill()}}
+  if(g.ready){c.save();c.strokeStyle='#f2b632';c.lineWidth=4;c.globalAlpha=.5+.5*Math.abs(Math.sin(g.t*8));c.beginPath();c.arc(g.p.x,g.p.y,26,0,6.283);c.stroke();c.font='700 18px Fredoka, sans-serif';c.textAlign='center';c.fillStyle='#ffe08a';c.fillText('TAP!',g.p.x,g.p.y-34);c.restore()}
   if(g.msgT>0){c.globalAlpha=Math.min(1,g.msgT*2);c.font='700 44px Fredoka, Trebuchet MS, sans-serif';c.lineWidth=8;c.strokeStyle='rgba(0,0,0,.7)';c.strokeText(g.msg,CX,CY+130);c.fillStyle=g.msg.startsWith('GREEN')?'#5ee07a':/FENCE|CRUNCH|Ouch|buff|felt/.test(g.msg)?'#ff6b7d':'#f2b632';c.fillText(g.msg,CX,CY+130);c.globalAlpha=1}
   if(paused){c.fillStyle='rgba(0,0,0,.55)';c.fillRect(0,0,CW,CH);c.fillStyle='#fff';c.font='700 52px Fredoka, sans-serif';c.fillText('Caution flag. Paused.',CX,CY)}
 }
 
 function loop(t){raf=requestAnimationFrame(loop);const dt=Math.min(.033,(t-(last||t))/1000);last=t;if(!paused&&G){let s=dt;while(s>0){const d=Math.min(.012,s);step(d);s-=d}}if(G)render()}
 
+/* ---------- announcer + slingshot ---------- */
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+let annLast='';function say(t){if(!t||t===annLast)return;annLast=t;$('ann').textContent=t}
+const FAMLINE={Cindy:['Cindy is driving like the dogs are waiting at home.','Cindy built this whole arcade, and now she wants the trophy.'],
+ Steve:['Steve knows every inch of this clay.','Steve has been on this fence before. Many times.','That is a man who has shaken down a sprint car or two.'],
+ Pam:['Pam is singing in the cockpit, and it is working.','Pam has been to six continents. This quarter mile is nothing.'],
+ Paul:['Paul is awake and hungry for the lead.','Paul brought snacks. Of course Paul brought snacks.','Somebody check on Paul. Is he napping in turn three?'],
+ Shannon:['Shannon is reading this track like a good book.','Shannon is ringing that handbell all the way down the straight.'],
+ Katie:['Katie has trained for this. Leg day pays off.','Katie is belting it out in there. Listen to her go!'],
+ Patrick:['Patrick is running this race like a business plan.','The Auburn man is on the move!'],
+ Parker:['Parker is marching up through the field.','Parker is keeping time like a marching band drummer.'],
+ Theo:['Theo is building this pass one brick at a time.','Theo is sliding that car around turn four like a trombone.'],
+ Evelyn:['Evelyn is drawing a perfect line through the turns.','Evelyn is the youngest in the field and the fiercest.'],
+ Gil:['Gil is crunching the numbers. The numbers say pass.','Gil is blowing his trumpet as he comes off turn two.']};
+function colorLine(){const t=G&&G.target;if(t&&Math.random()<.5)return 'Right on the bumper of '+t.name+'. Slingshot is LIT!';
+  const f=FAMLINE[me]||[];return Math.random()<.55&&f.length?pick(f):pick(['Roostertail is throwing dirt in everybody\'s face.','Bubba\'s crew chief is chewing his hat.','The cushion is building up high. Watch it.','Junior thinks he owns this place. He doesn\'t.','Lefty never turns right. Not once.','Clay is living up to his name tonight.','The concession stand just ran out of funnel cakes.'])}
+function passLine(pl){return pl===1?pick(['And '+(me||'our driver')+' takes the LEAD!','P1! The crowd is on its feet!']):pick(['Up to P'+pl+'! Nice move.','Gained a spot! P'+pl+' now.','That\'s a pass! '+(me||'Our driver')+' is up to P'+pl+'.'])}
+function lostLine(pl){return pick(['Lost a spot there. Back to P'+pl+'.','Somebody got by. Get back on that bumper!'])}
+function fenceLine(){return pick(['Into the fence! Steve felt that one from the grandstand.','Fence check! Still in one piece.','The fence wins that round.'])}
+function trySling(){const g=G;if(!g||g.phase!=='race'||g.finished)return;
+  if(!g.ready){say(g.slingCool>0?'Slingshot is recharging. Hang tight.':'Tuck in right behind a car until the button glows.');return}
+  const a=g.target;g.boostT=1.3;g.slingCool=2.2;g.ready=false;$('slingBtn').classList.remove('ready');$('slingBtn').textContent='Slingshot';
+  G.p.lane=Math.max(-50,Math.min(50,a.l>-10?a.l-44:a.l+44));
+  flash('SLINGSHOT!');say(pick(['SLINGSHOT! Around '+a.name+' like he is parked!','Whoosh! '+(me||'Our driver')+' slingshots past '+a.name+'!','Look at that slingshot! '+a.name+' never saw it coming.']))}
+$('slingBtn').addEventListener('pointerdown',e=>{e.preventDefault();trySling()});
+
 /* ---------- results + board ---------- */
-let BOARD={},post=null;
+let BOARD={},post=null,DAY={},postDay=null,TTB=null;
+const _n=new Date(),TODAY=_n.getFullYear()+'-'+String(_n.getMonth()+1).padStart(2,'0')+'-'+String(_n.getDate()).padStart(2,'0');
+function renderDay(){const L=Object.entries(DAY).filter(([n,d])=>d&&d.day===TODAY&&d.best).sort((a,b)=>a[1].best-b[1].best);TTB=L.length?{who:L[0][0],best:L[0][1].best}:null;
+  const el=$('ttb');if(!TTB){el.innerHTML="Today's time to beat: nobody has set one yet.<small>Best lap of the day wins. Race as often as you like.</small>";return}
+  el.innerHTML="Today's time to beat: "+TTB.who+', '+fmt(TTB.best)+'<small>'+L.slice(0,5).map(([n,d],i)=>(i+1)+'. '+n+' '+fmt(d.best)).join(' &middot; ')+'</small>'}
 function line(f,place){if(f===0)return place===1?'Won it clean. Steve tips his cap.':'Not one fence hit. Steve approves of the driving.';
   if(f<=2)return'Kissed the fence. It happens to the best of them.';if(f<=5)return'The fence crew knows your name now.';if(f<=9)return'You owe Quirk County a new fence.';return'They\'re naming that wall after you.'}
 function ord(n){return n+(n===1?'st':n===2?'nd':n===3?'rd':'th')}
@@ -425,6 +475,8 @@ function showResults(){const g=G,p=g.p;
   const nb=isFinite(p.best)&&(mine.best==null||p.best<mine.best);
   const rec={best:Math.round(nb?p.best:mine.best),car:nb?car:(CARS[mine.car]?mine.car:car),fences:(mine.fences||0)+g.fence,races:(mine.races||0)+1,wins:(mine.wins||0)+(g.place===1?1:0),at:Date.now()};
   ls.set('fa-race-mine',rec);BOARD[me]=rec;renderBoard();
+  if(isFinite(p.best)){const od=DAY[me]&&DAY[me].day===TODAY?DAY[me]:null;if(!od||p.best<od.best){const dr={day:TODAY,best:Math.round(p.best),car,at:Date.now()};DAY[me]=dr;renderDay();
+    if(TTB&&TTB.who===me)setTimeout(()=>{$('resNote').textContent=(me+' holds today\'s time to beat!')},50);if(postDay)postDay(TODAY+'_'+me,dr).catch(()=>{})}}
   $('resNote').textContent=nb?'New personal best lap for '+me+'!':'';
   if(post)post(me,rec).catch(()=>{$('boardNote').textContent='The family board isn\'t taking times yet. Yours are saved on this device.'})}
 function renderBoard(){
@@ -435,9 +487,9 @@ function renderBoard(){
   $('tbFence').innerHTML=fen.length?fen.map(n=>'<tr><td>'+n+'</td><td class="n" style="color:var(--ink)">'+BOARD[n].races+'</td><td class="n" style="color:var(--ink)">'+(BOARD[n].wins||0)+'</td><td class="n" style="color:#ff6b7d">'+BOARD[n].fences+'</td></tr>').join(''):'<tr><td colspan="4" class="note">The fence is undefeated and unbothered.</td></tr>'}
 
 /* ---------- controls ---------- */
-const KM={ArrowLeft:'left',a:'left',A:'left',ArrowRight:'right',d:'right',D:'right',ArrowUp:'gas',w:'gas',W:'gas',ArrowDown:'brake',s:'brake',S:'brake',' ':'brake'};
-const KC={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'gas',KeyW:'gas',ArrowDown:'brake',KeyS:'brake',Space:'brake'};
-addEventListener('keydown',e=>{if(!$('raceBox').classList.contains('on'))return;const k=KM[e.key]||KC[e.code];if(k){keys[k]=true;e.preventDefault()}if(e.key==='p'||e.key==='P'||e.key==='Escape')togglePause()});
+const KM={ArrowLeft:'left',a:'left',A:'left',ArrowRight:'right',d:'right',D:'right',ArrowUp:'gas',w:'gas',W:'gas',ArrowDown:'brake',s:'brake',S:'brake', ' ':'sling'};
+const KC={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'gas',KeyW:'gas',ArrowDown:'brake',KeyS:'brake',Space:'sling'};
+addEventListener('keydown',e=>{if(!$('raceBox').classList.contains('on'))return;const k=KM[e.key]||KC[e.code];if(k==='sling'){e.preventDefault();if(!e.repeat)trySling();}else if(k){keys[k]=true;e.preventDefault()}if(e.key==='p'||e.key==='P'||e.key==='Escape')togglePause()});
 addEventListener('keyup',e=>{const k=KM[e.key]||KC[e.code];if(k)keys[k]=false});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
 const held=new Map();
@@ -446,7 +498,7 @@ const rel=e=>{const b=held.get(e.pointerId);if(!b)return;held.delete(e.pointerId
 ['pointerup','pointercancel','lostpointercapture'].forEach(t=>$('pads').addEventListener(t,rel));
 $('pads').addEventListener('contextmenu',e=>e.preventDefault());
 // steering by touching the left or right half of the track also works
-cv.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;e.preventDefault();const r=cv.getBoundingClientRect(),k=e.clientX-r.left<r.width/2?'left':'right';held.set(e.pointerId,{dataset:{k},classList:{remove(){}}});keys[k]=true;try{cv.setPointerCapture(e.pointerId)}catch(_){}});
+cv.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'){if(helpOn)trySling();return}e.preventDefault();if(helpOn){trySling();return}const r=cv.getBoundingClientRect(),k=e.clientX-r.left<r.width/2?'left':'right';held.set(e.pointerId,{dataset:{k},classList:{remove(){}}});keys[k]=true;try{cv.setPointerCapture(e.pointerId)}catch(_){}});
 ['pointerup','pointercancel'].forEach(t=>cv.addEventListener(t,e=>{const b=held.get(e.pointerId);if(b){held.delete(e.pointerId);keys[b.dataset.k]=false}}));
 function togglePause(){if(!G||G.finished)return;paused=!paused;$('pauseBtn').textContent=paused?'Resume':'Pause'}
 $('pauseBtn').onclick=togglePause;
@@ -458,7 +510,8 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&G&&!G.fini
 
 buildBg();carBtns();drawGarage();BOARD[me]=me?ls.get('fa-race-mine',undefined):undefined;if(!BOARD[me])delete BOARD[me];renderBoard();
 (async()=>{try{const V='10.12.2',A=await import('https://www.gstatic.com/firebasejs/'+V+'/firebase-app.js'),F=await import('https://www.gstatic.com/firebasejs/'+V+'/firebase-firestore.js');
-  const DB=F.getFirestore(A.initializeApp(FB_CFG));post=(id,d)=>F.setDoc(F.doc(DB,'race',id),d);
+  const DB=F.getFirestore(A.initializeApp(FB_CFG));post=(id,d)=>F.setDoc(F.doc(DB,'race',id),d);postDay=(id,d)=>F.setDoc(F.doc(DB,'raceday',id),d);
+  F.onSnapshot(F.query(F.collection(DB,'raceday'),F.where('day','==',TODAY)),s=>{s.docs.forEach(x=>{const n=x.id.split('_')[1];if(PLAYERS.includes(n))DAY[n]=x.data()});renderDay()},()=>{});
   F.onSnapshot(F.collection(DB,'race'),s=>{s.docs.forEach(x=>{if(PLAYERS.includes(x.id))BOARD[x.id]=x.data()});renderBoard()},()=>{$('boardNote').textContent='The family board isn\'t open yet. Your times are saved on this device.'})}
   catch(e){$('boardNote').textContent='The family board couldn\'t load. Your times are saved on this device.'}})();
 }
