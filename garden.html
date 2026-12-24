@@ -318,7 +318,7 @@ function send(r){ALL[TODAY+'_'+me]={score:r.score,right:r.right};renderBeds();re
 renderBeds();renderBoard();idle();
 (async()=>{try{const V='10.12.2',A=await import('https://www.gstatic.com/firebasejs/'+V+'/firebase-app.js'),F=await import('https://www.gstatic.com/firebasejs/'+V+'/firebase-firestore.js');
   const DB=F.getFirestore(A.initializeApp(FB_CFG));post=(id,d)=>F.setDoc(F.doc(DB,'tunes',id),d);
-  F.onSnapshot(F.collection(DB,'tunes'),s=>{s.docs.forEach(x=>{const v=x.data(),p=x.id.slice(11);if(PLAYERS.includes(p)&&typeof v.score==='number')ALL[x.id]={score:v.score,right:v.right}});renderBeds();renderBoard()},()=>{$('boardNote').textContent='The family board isn\'t open yet. Your scores are saved on this device.'})}
+  F.onSnapshot(F.collection(DB,'tunes'),s=>{if(!s.metadata.fromCache)Object.keys(ALL).forEach(k=>{if(!k.startsWith(TODAY))delete ALL[k]});s.docs.forEach(x=>{const v=x.data(),p=x.id.slice(11);if(PLAYERS.includes(p)&&typeof v.score==='number')ALL[x.id]={score:v.score,right:v.right}});renderBeds();renderBoard()},()=>{$('boardNote').textContent='The family board isn\'t open yet. Your scores are saved on this device.'})}
   catch(e){$('boardNote').textContent='The family board couldn\'t load. Your scores are saved on this device.'}})();
 }
 </script>

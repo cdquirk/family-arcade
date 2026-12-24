@@ -1,6 +1,11 @@
 /* Christmas lock: the arcade opens for everyone at 10 a.m. Eastern on Dec 25, 2026.
    Cindy can preview on any device by opening the site once with ?peek=cindy (undo with ?peek=off). */
 (function(){
+  /* A page left open overnight (or a home-screen app) still thinks it is yesterday. Reload the daily games when the date has changed. */
+  if(/\/(words|five|globe|garden|dirt)\.html$/.test(location.pathname)){
+    var born=new Date().toDateString(),fresh=function(){if(!document.hidden&&new Date().toDateString()!==born)location.reload()};
+    document.addEventListener('visibilitychange',fresh);addEventListener('pageshow',fresh);addEventListener('focus',fresh);
+  }
   var OPEN=Date.UTC(2026,11,25,15,0,0);
   try{
     var q=location.search;

@@ -134,7 +134,6 @@ td.n{text-align:right;font:600 16px Fredoka,sans-serif;color:var(--gold);white-s
       <h3 id="boardTitle">Best scores</h3>
       <table><thead><tr><th>Player</th><th>Pup</th><th style="text-align:right">Best</th></tr></thead><tbody id="board"></tbody></table>
       <p class="note" id="boardNote">Saved on this device for now.</p>
-      <p class="note"><button type="button" class="ghost" id="resetBtn" style="font-size:14px;min-height:40px">Clear test scores</button> <span id="resetMsg"></span></p>
     </div>
   </div>
 </section>
@@ -466,7 +465,7 @@ function end(){
   $('overWho').textContent=p+' and '+st.dog+' · '+MODES[st.mode].n;
   $('overTitle').textContent=st.score>top&&st.score>0?'New family record':'Game over';
   $('overScore').textContent=st.score;
-  $('overBest').textContent=st.score>prev?'That beats your best of '+prev+'.':'Your best is '+prev+'. Go get it.';
+  $('overBest').textContent=st.score>prev?(prev?'That beats your best of '+prev+'.':'Your first score is on the board.'):'Your best is '+prev+'. Go get it.';
   $('over').classList.remove('hide');renderBoard();
 }
 
@@ -540,7 +539,7 @@ async function initFirebase(){
   }catch(e){clearTimeout(timer);note("The family scoreboard couldn't load. Showing scores from this device.")}
 }
 function note(t){$('boardNote').textContent=t}
-function bestOf(p){const l=loadBest()[p]||0,sv=SH&&SH[p]?SH[p].best:0;return Math.max(l,sv)}
+function bestOf(p){if(SH)return SH[p]?SH[p].best:0;return loadBest()[p]||0}
 async function initShared(){
   if(/github\.io$/.test(location.hostname)){initFirebase();return}
   try{
@@ -617,11 +616,6 @@ try{const q=new URLSearchParams(location.search).get('scene');if(q!==null&&!isNa
   if(stt==='available'){b.hidden=false;b.onclick=async()=>{try{await dk.install.request();b.textContent='Installed';b.disabled=true}catch(e){}}}
   else if(stt==='installed'&&dk.install.open){b.hidden=false;b.textContent='Open the app';b.onclick=()=>{try{dk.install.open()}catch(e){}}}
 }catch(e){}})();
-let armed=false;
-$('resetBtn').onclick=()=>{
-  if(!armed){armed=true;$('resetBtn').textContent='Tap again to clear';$('resetMsg').textContent='This wipes every score on this device.';
-    setTimeout(()=>{armed=false;$('resetBtn').textContent='Clear test scores';$('resetMsg').textContent=''},4000);return}
-  armed=false;saveBest({});if(DB&&owner&&SH){(async()=>{for(const k of Object.keys(SH)){try{await DB.collection('scores').doc(k).delete()}catch(e){}}})()}renderBoard();$('resetBtn').textContent='Clear test scores';$('resetMsg').textContent='All cleared.'};
 const ro=new ResizeObserver(fit);ro.observe($('stage'));
 fit();requestAnimationFrame(loop);
 }

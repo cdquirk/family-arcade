@@ -115,7 +115,8 @@ const dayNum=Math.floor((Date.UTC(now.getFullYear(),now.getMonth(),now.getDate()
 
 let mode='fam',me=ls.get('fa-me',null),VALID=null,st=null,BOARD={},post=null,sub=null,F=null,DB=null,cur='';
 function answer(){const p=shuffled(POOLS[mode],'five-'+mode);return p[dayNum%p.length]}
-function key(){return 'fa-five-'+mode+'-'+TODAY}
+/* each player gets their own board, so a shared iPad never posts one person's game under another name */
+function key(){return 'fa-five-'+mode+'-'+TODAY+'-'+(me||'x')}
 function load(){st=ls.get(key(),{rows:[],done:false,won:false})}
 function save(){ls.set(key(),st)}
 function grade(g,a){const r=Array(5).fill('m'),left={};for(let i=0;i<5;i++){if(g[i]===a[i])r[i]='h';else left[a[i]]=(left[a[i]]||0)+1}
@@ -168,7 +169,7 @@ function setMode(m){mode=m;document.body.classList.toggle('pam',m==='pam');cur='
   $('doorBtn').textContent=m==='pam'?'Back to the family game':'Don\'t Tell Pam';msg('');render();listen()}
 
 $('who').innerHTML=PLAYERS.map(p=>'<button type="button" class="chip" aria-pressed="'+(p===me)+'" data-p="'+p+'">'+p+'</button>').join('');
-$('who').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;me=c.dataset.p;ls.set('fa-me',me);$('who').querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===c));msg('Playing as '+me+'.','good');send()});
+$('who').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;me=c.dataset.p;ls.set('fa-me',me);$('who').querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===c));cur='';load();msg('Playing as '+me+'.','good');render();send()});
 $('kb').addEventListener('click',e=>{const b=e.target.closest('.k');if(b)press(b.dataset.k)});
 addEventListener('keydown',e=>{if(!$('dlg').classList.contains('hide')||e.metaKey||e.ctrlKey||e.altKey)return;const k=e.key.toLowerCase();
   if(k==='enter'){e.preventDefault();press('enter')}else if(k==='backspace'){e.preventDefault();press('back')}else if(/^[a-z]$/.test(k))press(k)});
