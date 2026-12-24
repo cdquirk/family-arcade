@@ -148,7 +148,7 @@ td.n{text-align:right;font:600 16px Fredoka,sans-serif;color:var(--gold);white-s
   </div>
 </div></section>
 
-<script src="announcer.js?v=4"></script>
+<script src="announcer.js?v=5"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -160,7 +160,7 @@ const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}
 const rnd=(a,b)=>a+Math.random()*(b-a);
 /* each driver's race record is kept under their own name; once the family board has loaded, it is the only source */
 /* if this device is showing an old saved copy of the game, swap in the newest one before anybody races */
-const VER='dirt-4';
+const VER='dirt-5';
 (async()=>{try{const t=await(await fetch('dirt.html?check='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const VER='([\w-]+)'/);
   if(m&&m[1]!==VER&&sessionStorage.getItem('fa-dirt-ver')!==m[1]&&!$('raceBox').classList.contains('on')){sessionStorage.setItem('fa-dirt-ver',m[1]);location.replace('dirt.html?v='+m[1])}}catch(e){}})();
 let boardLive=false;const mineKey=n=>'fa-race-mine-'+n;
@@ -467,7 +467,7 @@ const has=t=>!canTalk()||!!CLIP.get(t);
 function busy(){const now=performance.now();
   if(cur){if(now<cur.until)return true;const c=cur;cur=null;curEnd=now;try{c.src&&c.src.stop()}catch(e){}}
   return now-curEnd<300}
-async function putLine(t){const now=performance.now();annLast=t;
+async function putLine(t){const now=performance.now();annLast=t;usedLines.delete(t);usedLines.add(t);ls.set('fa-race-used',[...usedLines]);
   if(!canTalk()){cur={until:now+1000+t.length*55};$('ann').textContent=t;return}
   const me1=cur={until:now+2500};
   try{const b=await new Promise((ok,no)=>{const p=actx.decodeAudioData(CLIP.get(t).slice(0),ok,no);if(p&&p.catch)p.catch(no)});
@@ -477,21 +477,23 @@ async function putLine(t){const now=performance.now();annLast=t;
     src.onended=()=>{if(cur===me1){cur=null;curEnd=performance.now()}};
     me1.until=performance.now()+b.duration*1000+600;src.start();$('ann').textContent=t}
   catch(e){if(cur===me1){cur=null;curEnd=performance.now()}}}
-function pumpSay(){if(busy()||!annQ)return;const q=annQ;annQ=null;if(q.flag||performance.now()-q.at<2500)putLine(q.t)}
-/* lines: one string or a list to choose from. flag: flags outrank position calls while she finishes a sentence */
-function say(lines,flag){const a=[].concat(lines).filter(has);if(!a.length)return;const b=a.filter(x=>x!==annLast),t=pick(b.length?b:a);
-  if(busy()||annQ){if(!annQ||flag||!annQ.flag)annQ={t,flag:!!flag,at:performance.now()};return}putLine(t)}
+function pumpSay(){if(busy()||!annQ)return;const q=annQ;annQ=null;if(q.pri>1||performance.now()-q.at<(q.pri?6000:2500))putLine(q.t)}
+/* lines: one string or a list to choose from. While she finishes a sentence, flags (true or 2) outrank slingshot calls (1), which outrank position calls */
+function say(lines,flag){const pri=flag===true?2:flag||0;const a=[].concat(lines).filter(has);if(!a.length)return;const b=a.filter(x=>x!==annLast),t=pick(b.length?b:a);
+  if(busy()||annQ){if(!annQ||pri>=annQ.pri)annQ={t,pri,at:performance.now()};return}putLine(t)}
 const nm=()=>me||'Cindy';
 let usedLines=new Set(ls.get('fa-race-used',[]));function fresh(a){let f=a.filter(x=>!usedLines.has(x));if(!f.length){a.forEach(x=>usedLines.delete(x));f=a.filter(x=>x!==annLast)}const x=pick(f);usedLines.add(x);ls.set('fa-race-used',[...usedLines]);return x}
 function liveLine(){const g=G,p=g.p,n=nm(),lead=g.ai.slice().sort((a,b)=>b.tot-a.tot)[0].name,o=p.place===1?AL.leading(n,lead):AL.chasing(n,lead);
   if(p.place>=5)o.push(...AL.back(n));if(g.fence===0&&p.lap>0)o.push(...AL.clean(n));if(g.fence>2)o.push(...AL.fences(n));if(g.target)o.push(...AL.bumper(g.target.name));
   const f=o.filter(x=>x!==g.lastLive&&has(x));return g.lastLive=pick(f.length?f:o)}
 function colorLine(){const c=ANN.color(nm()),x=Math.random(),l=x<.38?c.fam:x<.55?c.stands:x<.82?c.track:null,a=l&&l.filter(has);return a&&a.length?fresh(a):liveLine()}
+/* a different line on every press: nothing repeats until she has said them all, and then the ones from longest ago come back first (putLine marks a line used once she says it) */
+function slingSay(a){const l=a.filter(has);if(!l.length)return;let f=l.filter(x=>!usedLines.has(x));if(!f.length){const old=[...usedLines].filter(x=>l.includes(x));f=old.slice(0,Math.ceil(old.length/2));f.forEach(x=>usedLines.delete(x))}say(pick(f.length?f:l),1)}
 function trySling(){const g=G;if(!g||g.phase!=='race'||g.finished)return;
-  if(!g.ready){say(g.slingCool>0?AL.recharge():AL.tuck());return}
+  if(!g.ready){slingSay(g.slingCool>0?AL.recharge():AL.tuck());return}
   const a=g.target;g.boostT=1.3;g.slingCool=2.2;g.placeT=g.t;g.ready=false;$('slingBtn').classList.remove('ready');$('slingBtn').textContent='Slingshot';
   G.p.lane=Math.max(-50,Math.min(50,a.l>-10?a.l-44:a.l+44));
-  flash('SLINGSHOT!');say(AL.sling(nm(),a.name))}
+  flash('SLINGSHOT!');slingSay(AL.sling(nm(),a.name))}
 $('slingBtn').addEventListener('pointerdown',e=>{e.preventDefault();trySling()});
 
 /* ---------- results + board ---------- */

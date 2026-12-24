@@ -20,6 +20,51 @@ const TRACK=['Roostertail is throwing dirt in everybody\'s face.','Bubba\'s crew
 const RIVALS=['Dusty','Clay','Bubba','Junior','Roostertail','Lefty'],ORD=['','first','second','third','fourth','fifth','sixth','seventh'];
 const WELCOME='Welcome to Quirk County Speedway!';
 const notSteve=(n,a)=>n==='Steve'?a.filter(x=>!/Steve/.test(x)):a;
+/* slingshot calls: no names, so every driver hears them. She works through the whole list before repeating one. */
+const SLING=[
+"Slingshot! Hold on to your funnel cake!",
+"There goes the slingshot! Somebody check the speed limit!",
+"Zoom! That was faster than a dog at dinnertime!",
+"Ready, aim, slingshot! What a move!",
+"Slingshot! Somebody hold my purse!",
+"Did you see that? Do it again!",
+"Faster than gossip at a church potluck!",
+"That pass was slicker than butter on a biscuit!",
+"Whoo! That one blew my hat off!",
+"Now that is how you use a slingshot!",
+"See you later, alligator! Slingshot!",
+"Bless his heart, he never had a chance!",
+"Out of the draft and gone! Beautiful!",
+"Like a rocket with mud flaps!",
+"Slingshot! They felt that breeze in the top row!",
+"Somebody lit the fuse on that one!",
+"That car just got shot out of a cannon!",
+"Quicker than a cat out of a bathtub!",
+"Hot dog! What a slingshot!",
+"Wave goodbye, boys! Slingshot coming through!",
+"That was smoother than sweet tea in July!",
+"Gone! Like the last biscuit at breakfast!",
+"Well, butter my biscuit! Look at that car go!",
+"Hang on to your hats! Slingshot!"
+],
+WAIT=[
+"Easy there! The slingshot needs a second.",
+"Not yet! Let that slingshot catch its breath.",
+"Hold your horses. It is still winding up.",
+"Patience, driver. Good things come to those who wait.",
+"The slingshot is reloading. Keep it off the fence.",
+"Almost ready. Do not wear out that button!",
+"Give it a second. Even race cars need a rest."
+],
+CLOSER=[
+"Nobody to sling around yet. Go catch somebody!",
+"Get closer! You need a bumper to follow.",
+"Find a car, get behind it, and wait for the glow.",
+"No glow, no go! Tuck in behind somebody.",
+"You need a car in front of you for that one.",
+"Sneak up behind somebody first. Then let it rip.",
+"That button works better with somebody to pass."
+];
 const L={
  green:n=>['Green flag! Here they come!','And they are off at Quirk County!','Green, green, green! '+n+' gets a good jump.'],
  white:n=>['White flag! One lap to go for '+n+'!','White flag! This is it, '+n+'. One lap to go.'],
@@ -31,8 +76,8 @@ const L={
  fence:n=>notSteve(n,['Into the fence! Steve felt that one from the grandstand.','Fence check! Still in one piece.','The fence wins that round.','That is going to leave a mark. On the fence and the car.']),
  fast:()=>['Fast lap! That is the best one yet.'],
  beat:()=>["Fast lap! That beats today's time to beat!"],
- sling:(n,r)=>['Slingshot! Around '+r+' like he is parked!','Whoosh! '+n+' slings right on by!','Look at that slingshot! '+r+' never saw it coming.'],
- recharge:()=>['Slingshot is recharging. Hang tight.'],tuck:()=>['Tuck in right behind a car until the button glows.'],
+ sling:(n,r)=>['Slingshot! Around '+r+' like he is parked!','Whoosh! '+n+' slings right on by!','Look at that slingshot! '+r+' never saw it coming.',...SLING],
+ recharge:()=>['Slingshot is recharging. Hang tight.',...WAIT],tuck:()=>['Tuck in right behind a car until the button glows.',...CLOSER],
  leading:(n,r)=>[n+' has clean air and a clear track.','Everybody is chasing '+n+' tonight!',r+' is on the hunt for that lead.'],
  chasing:(n,r)=>[r+' has the lead, but the night is young.',r+' is out front. Go get him!',n+' wants that lead, and '+n+' wants it bad.'],
  back:n=>['Plenty of cars to pass, and '+n+' is just getting warmed up.'],
@@ -42,7 +87,7 @@ const L={
 };
 function color(n){return {fam:FAMLINE[n]||[],stands:STANDS.filter(s=>s[0]!==n).map(s=>s[1]),track:TRACK}}
 /* every line a given driver could hear, race calls first */
-function linesFor(n){const o=[WELCOME,...L.green(n),...L.white(n),...L.win(n),...L.lead(n),...L.fence(n),...L.fast(),...L.beat()];
+function linesFor(n){const o=[WELCOME,...L.green(n),...L.white(n),...L.win(n),...L.lead(n),...L.fence(n),...L.fast(),...L.beat(),...SLING,...WAIT,...CLOSER];
  for(let p=2;p<8;p++)o.push(...L.end(n,p),...L.up(n,p),...L.down(p));
  const c=color(n);o.push(...c.fam);
  RIVALS.forEach(r=>o.push(...L.sling(n,r),...L.leading(n,r),...L.chasing(n,r),...L.bumper(r)));
