@@ -76,6 +76,7 @@ td.n{text-align:right;font:600 16px Fredoka,sans-serif;color:var(--gold);white-s
 .pinForm input{width:100%;font:16px Nunito,sans-serif;padding:10px 12px;border-radius:10px;border:2px solid var(--line);background:#0a1f1a;color:#fff;margin:4px 0 8px}
 .mapBox.placing svg{cursor:crosshair}
 .upin{cursor:pointer}
+.undo{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);display:none;align-items:center;gap:14px;width:max-content;max-width:calc(100vw - 24px);background:#fff;color:#14232e;border-radius:14px;padding:10px 12px 10px 18px;box-shadow:0 10px 30px rgba(0,0,0,.45);font-weight:700;z-index:20}.undo.on{display:flex}.undo button{background:#f2b632;color:#2a1d05;border-color:#f2b632;min-height:44px;padding:6px 20px}
 .pop{position:absolute;background:#fff;color:#14232e;border-radius:12px;padding:10px 12px;box-shadow:0 8px 24px rgba(0,0,0,.35);max-width:240px;font-size:14px;display:none;z-index:5}
 .pop.on{display:block}.pop b{font-family:Fredoka,sans-serif;font-size:17px;display:block}
 .pop button{min-height:34px;font-size:13px;padding:3px 10px;margin-top:6px;color:#14232e;border-color:#c9d3d9}
@@ -115,7 +116,7 @@ td.n{text-align:right;font:600 16px Fredoka,sans-serif;color:var(--gold);white-s
         <label class="lbl" for="pPlace">Place</label><input id="pPlace" maxlength="40" placeholder="Paris, France" autocomplete="off">
         <label class="lbl" for="pNote">A few words about it (optional)</label><input id="pNote" maxlength="120" placeholder="Best crêpes of my life" autocomplete="off">
         <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="go" id="pSave" style="font-size:16px;padding:6px 18px">Save my pin</button><button type="button" id="pCancel">Cancel</button></div></div>
-      <p class="note">Everybody keeps their own list. Pick your name, tap Add a pin, and tap the map. Tap ✕ twice to take a place off.</p></div>
+      <p class="note">Everybody keeps their own list. Pick your name, tap Add a pin, and tap the map. Tap ✕ twice to take one of your own places off. Changed your mind? Tap Undo.</p></div>
   </div>
 </div></section>
 
@@ -127,6 +128,8 @@ td.n{text-align:right;font:600 16px Fredoka,sans-serif;color:var(--gold);white-s
     <p style="margin:0">Each right answer is worth 100 points. Answer within 12 seconds for up to 50 bonus points.</p>
     <p class="note">After every clue, a pin drops on the exact spot so you can see where it is. The practice round never counts, so play it as much as you like.</p></div>
 </div></section>
+
+<div class="undo" id="undoBar" role="status"><span id="undoMsg"></span><button type="button" id="undoBtn">Undo</button></div>
 
 <script>
 {
@@ -181,7 +184,7 @@ $('schoolList').innerHTML=INS.school.filter(p=>p[4]==='school').map(p=>'<li styl
 /* ---------- game ---------- */
 let me=ls.get('fa-me',null),G=null,timerRaf=0;
 $('who').innerHTML=PLAYERS.map(p=>'<button type="button" data-p="'+p+'" aria-pressed="'+(p===me)+'">'+p+'</button>').join('');
-$('who').onclick=e=>{const b=e.target.closest('button');if(!b)return;me=b.dataset.p;ls.set('fa-me',me);$('who').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));showDaily()};
+$('who').onclick=e=>{const b=e.target.closest('button');if(!b)return;me=b.dataset.p;ls.set('fa-me',me);$('who').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));showDaily();famArm=null;$('pop').classList.remove('on');drawFamList()};
 function dailySet(){const by={};CLUES.forEach((q,i)=>(by[q[0]]=by[q[0]]||[]).push(i));const pick=[];ORDER.forEach(k=>pick.push(shuffled(by[k],'g1-'+TODAY+k)[0]));
   const rest=shuffled(CLUES.map((_,i)=>i).filter(i=>!pick.includes(i)),'g2-'+TODAY).slice(0,3);return shuffled(pick.concat(rest),'g3-'+TODAY)}
 function practiceSet(){return CLUES.map((_,i)=>i).sort(()=>Math.random()-.5).slice(0,10)}
@@ -220,10 +223,18 @@ let famFallback=false,UP={},placing=false,spot=null,addPinFn=null,delPinFn=null;
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const GROUPS=[['Pam & Paul',['Pam','Paul']],['Cindy & Steve',['Cindy','Steve']],['Katie, Gil, Patrick, Parker & Evelyn',['Katie','Gil','Patrick','Parker','Evelyn']],['Shannon & Theo',['Shannon','Theo']]];
 let famArm=null;
+/* You can only take off your own pins, and an Undo button shows for 10 seconds after one comes off. */
+const mine=id=>!!me&&!!UP[id]&&UP[id].who===me;
+let undoPin=null,undoT=0;
+function hideUndo(){clearTimeout(undoT);undoPin=null;$('undoBar').classList.remove('on')}
+async function removePin(id){if(!mine(id)||!delPinFn)return;const p={...UP[id]};await delPinFn(id);undoPin=p;$('undoMsg').textContent=p.place+' came off the map.';$('undoBtn').hidden=false;$('undoBtn').disabled=false;$('undoBar').classList.add('on');clearTimeout(undoT);undoT=setTimeout(hideUndo,10000)}
+$('undoBtn').onclick=async()=>{const p=undoPin;if(!p)return;clearTimeout(undoT);$('undoBtn').disabled=true;
+  try{await addPinFn({who:p.who,place:p.place,note:p.note||'',x:p.x,y:p.y,at:Date.now()});undoPin=null;$('undoMsg').textContent=p.place+' is back on the map.';$('undoBtn').hidden=true;undoT=setTimeout(hideUndo,3000)}
+  catch(e){$('undoMsg').textContent='That didn\'t work. Try Undo once more.';$('undoBtn').disabled=false;undoT=setTimeout(hideUndo,15000)}};
 function drawFamList(){const el=$('famList');if(!el)return;
   el.innerHTML=GROUPS.map(([g,who])=>{const ids=Object.keys(UP).filter(id=>who.includes(UP[id].who)).sort((a,b)=>UP[a].place.localeCompare(UP[b].place));
-    return '<li style="margin-bottom:10px"><b>'+g+'</b><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:5px">'+(ids.length?ids.map(id=>'<span style="display:inline-flex;align-items:center;gap:4px;background:#0d2620;border-radius:999px;padding:2px 4px 2px 10px;font-size:14px"><i style="width:9px;height:9px;border-radius:50%;background:'+(PCOL[UP[id].who]||'#fff')+';display:inline-block"></i>'+esc(UP[id].place)+'<button type="button" class="fx" data-id="'+id+'" aria-label="Remove '+esc(UP[id].place)+'" style="min-height:26px;padding:0 8px;font-size:13px;border:0;color:var(--mute)">'+(famArm===id?'remove?':'✕')+'</button></span>').join(''):'<span class="note" style="margin:0">No places yet. Add a pin!</span>')+'</div></li>'}).join('')}
-document.addEventListener('click',e=>{const b=e.target.closest('#famList .fx');if(!b)return;const id=b.dataset.id;if(famArm!==id){famArm=id;drawFamList();setTimeout(()=>{if(famArm===id){famArm=null;drawFamList()}},4000);return}famArm=null;delPinFn&&delPinFn(id).catch(()=>{})});
+    return '<li style="margin-bottom:10px"><b>'+g+'</b><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:5px">'+(ids.length?ids.map(id=>'<span style="display:inline-flex;align-items:center;gap:4px;background:#0d2620;border-radius:999px;padding:2px 4px 2px 10px;font-size:14px"><i style="width:9px;height:9px;border-radius:50%;background:'+(PCOL[UP[id].who]||'#fff')+';display:inline-block"></i>'+esc(UP[id].place)+(mine(id)?'<button type="button" class="fx" data-id="'+id+'" aria-label="Remove '+esc(UP[id].place)+'" style="min-height:26px;padding:0 8px;font-size:13px;border:0;color:var(--mute)">'+(famArm===id?'remove?':'✕')+'</button>':'<i style="width:6px"></i>')+'</span>').join(''):'<span class="note" style="margin:0">No places yet. Add a pin!</span>')+'</div></li>'}).join('')}
+document.addEventListener('click',e=>{const b=e.target.closest('#famList .fx');if(!b)return;const id=b.dataset.id;if(famArm!==id){famArm=id;drawFamList();setTimeout(()=>{if(famArm===id){famArm=null;drawFamList()}},4000);return}famArm=null;removePin(id).catch(()=>drawFamList())});
 function drawUP(){drawFamList();const ids=Object.keys(UP).sort((a,b)=>UP[a].at-UP[b].at);
   $('upins').innerHTML=ids.map(id=>{const p=UP[id];return '<g class="upin" data-id="'+id+'" transform="translate('+p.x+' '+p.y+')"><title>'+esc(p.who+': '+p.place)+'</title><path d="M0 0C-6-8-8-10-8-14a8 8 0 0 1 16 0c0 4-2 6-8 14Z" fill="'+(PCOL[p.who]||'#fff')+'" stroke="#fff" stroke-width="2"/><circle cy="-14" r="3" fill="#fff"/></g>'}).join('');
   $('upList').innerHTML=ids.length?ids.map(id=>'<li><i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:'+(PCOL[UP[id].who]||'#fff')+';margin-right:6px"></i><b>'+esc(UP[id].who)+':</b> '+esc(UP[id].place)+'</li>').join(''):'<li class="note" style="margin:0">No pins yet. Be the first.</li>'}
@@ -238,9 +249,9 @@ $('pSave').onclick=async()=>{const place=$('pPlace').value.trim(),note=$('pNote'
   $('pSave').disabled=true;try{await addPinFn({who:me,place,note,x:spot.x,y:spot.y,at:Date.now()});stopPlacing();$('mapNote').textContent='Pinned! The whole family can see it now.'}catch(e){$('pinMsg').textContent='That pin didn\'t save. Try once more.'}$('pSave').disabled=false};
 let delArm=null;
 function openPop(id,e){const p=UP[id];if(!p)return;const r=$('mapBox').getBoundingClientRect(),pop=$('pop');delArm=null;
-  pop.innerHTML='<small style="color:'+(PCOL[p.who]||'#333')+';font-weight:800">'+esc(p.who)+'</small><b>'+esc(p.place)+'</b>'+(p.note?'<div>'+esc(p.note)+'</div>':'')+'<button type="button" id="popDel">Remove pin</button>';
+  pop.innerHTML='<small style="color:'+(PCOL[p.who]||'#333')+';font-weight:800">'+esc(p.who)+'</small><b>'+esc(p.place)+'</b>'+(p.note?'<div>'+esc(p.note)+'</div>':'')+(mine(id)?'<button type="button" id="popDel">Remove pin</button>':'');
   pop.style.left=Math.min(r.width-250,Math.max(8,e.clientX-r.left+10))+'px';pop.style.top=Math.max(8,e.clientY-r.top-20)+'px';pop.classList.add('on');
-  $('popDel').onclick=async ev=>{ev.stopPropagation();if(delArm!==id){delArm=id;$('popDel').textContent='Tap again to remove it';return}try{await delPinFn(id);pop.classList.remove('on')}catch(err){$('popDel').textContent='Couldn\'t remove it'}}}
+  if(mine(id))$('popDel').onclick=async ev=>{ev.stopPropagation();if(delArm!==id){delArm=id;$('popDel').textContent='Tap again to remove it';return}try{await removePin(id);pop.classList.remove('on')}catch(err){$('popDel').textContent='Couldn\'t remove it'}}}
 drawUP();
 
 /* ---------- family board ---------- */
